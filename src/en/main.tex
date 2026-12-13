@@ -1,0 +1,1098 @@
+% Portable preprint. Compile main.tex twice with pdfLaTeX.
+% The bibliography is embedded. Keep all four figure PDFs in this directory.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=29mm,top=26mm,bottom=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,graphicx,booktabs,xcolor}
+\usepackage{caption}
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{146066}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Autonomy, proof reuse and correction in Codex-assisted mathematics},pdfauthor={Qiaoyi Huang}}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top}
+\let\botrule\bottomrule
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Rr}[1]{\textup{R#1}}
+\newcommand{\mname}[1]{{\small\texttt{#1}}}
+\newcommand{\doiurl}[1]{\href{https://doi.org/#1}{\nolinkurl{https://doi.org/#1}}}
+\newcommand{\arxivref}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\title{\bfseries Autonomy, proof reuse and correction in Codex-assisted mathematics}
+\author{Qiaoyi Huang\\[3pt]\small Independent Researcher, Shenzhen, China\\
+\small\href{mailto:q1221135@gmail.com}{\texttt{q1221135@gmail.com}}}
+\date{}
+\maketitle
+\begin{abstract}
+What can a checked proof tell us about who directed a mathematical investigation? We link 100 de-identified opening assignments to public software releases from a human-directed Codex campaign, together with 36 selected human inputs, 31 relay summaries, 17 agent reports and eight case histories. Schedulers launched 99 tasks. Yet all 65 assignments from the second scheduler specify a topic, permit a bounded change of objective and restrict authority over other tasks. One priority change and its reversal reached the same worker 103 seconds apart. A final archive alone conceals that episode. We trace theorem references in 31 Lean projects to modules with identical earlier copies outside the assigned predecessor. Among 533 reached module occurrences, 194 have a single earlier holder. The opening names that holder in 124 cases. Some names occur only in lists intended to prevent duplication. Removing those lists costs complete coverage of 85 of 622 initial proof records. We characterise equivalent archive queries and prove a finite test for sensitivity to repeated dependencies. A ranking reversal under the original extraction rule disappears when additional reference lists and the resulting budgets are included. These records document delegated execution and changes in supervision. They cannot identify an unaided discovery rate or establish who originated each mathematical idea.
+\par\medskip\noindent\textbf{Keywords}\quad Automated reasoning, Human--AI collaboration, Formal mathematics, Lean, Proof dependencies, Research agents
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In one conversation the researcher asked to redirect a mathematical investigation. In another, the researcher deferred the change. The worker acknowledged a new priority and then a return to its original objective. Its released proof is compatible with the original assignment. Reading just the opening and the final theorem would erase the intervention, while reading every message as an instruction to the worker would invent information it may never have received.
+
+Formal proof search can resolve questions drawn from fixed lists~\cite{tsoukalas2026}. When a campaign also generates follow-up questions, a record of success in Lean~\cite{lean4} leaves several decisions unspecified. A person can choose the objective, a scheduler can state a candidate bound and a worker can construct the proof. A later proof may use a lemma from a parallel task. We study which parts of such a history can be reconstructed.
+
+We link interaction records and released proof artifacts at four points. First, we distinguish the authority to launch a task from the scope to choose or revise its target. Second, we reconstruct the order of human choices, relays and agent reports. Third, we test whether a named earlier release contains code reached by a stored proof. Finally, we ask how a reviewer should count a repeated dependency when comparing two ways to search the archives.
+
+These links also let us audit our measurement procedure. The same text can name a source as a lead, a warning or a concurrent project. A Chinese list can also identify several earlier rounds without a terminal round marker. We retain the original rule, reproduce it from the redacted texts, and show what changes when the meaning and form of a mention are taken into account.
+
+This is an exploratory case study of one research campaign. A compiled dependency is evidence about a formal object. A contemporaneous message supplies different evidence about the process that produced it. Neither alone identifies a causal contribution to discovery.
+
+\section{Related work}\label{sec:related}
+
+\subsection{Proof dependencies and duplicate code}
+
+Alama, Mamane and Urban~\cite{alama2012} distinguish the information used in processing a proof from the dependencies of the finished proof object. LeanDojo~\cite{yang2023} extracts premises in Lean for training and evaluating theorem provers. Here the object of interest is a path from a proof in one release to a module whose content occurs in another. Project-local edges make that path inspectable even when a shared mathematical library supplies many additional premises.
+
+Exact file comparisons have been used to measure duplication across software repositories~\cite{lopes2017}. They are cheap and reproducible, but a single changed comment breaks a match. At the other extreme, Ghanbari~\cite{ghanbari2025} studies equivalent goals in Rocq, which can have different proofs. We retain byte equality as a narrow test and report what happens when line endings are normalised. We do not assign an origin to a mathematical idea on the basis of this test.
+
+Rousseau et al.~\cite{rousseau} study how to represent source occurrences and their histories at archive scale. Roy and Cordy~\cite{nicad} show how code normalisation supports near-miss clone detection. Our smaller study joins explicit source candidates to proof paths. Its fragment screen uses simple line rules to identify cases for inspection, without implementing a semantics-preserving transformation or a general clone detector.
+
+\subsection{History and the evaluation of research agents}
+
+REPLica~\cite{ringer2020} records interactions with Coq as development proceeds. PRISM~\cite{reichel2023} aligns revisions of Coq projects to study proof repair. Our unit of comparison is a pair of separately archived projects. Their history is only partly observed, and multiple releases may be equally consistent with a file that appears in a later project. This ambiguity motivates the covering problem in Sect.~\ref{sec:cover}.
+
+Tsoukalas et al.~\cite{tsoukalas2026} give task denominators for formal proof search on collections of open problems. In our setting the selection of questions changed during the campaign. Feng et al.\ (\arxivref{2602.10177v3}) distinguish autonomy and novelty in mathematical research. Both require evidence beyond successful verification. LeanTrail (Venturim et al., \arxivref{2610.35926v1}) examines correspondence between paper claims and Lean declarations alongside transitive proof dependencies. We follow dependencies within each release, then match the reached modules to files in lower-numbered releases. Independent assessment of statement fidelity and mathematical novelty remains open.
+
+\subsection{Changing the unit of evaluation}
+
+Reweighting the tasks in a benchmark can alter model rankings~\cite{siska}. More generally, weighting observations and weighting clusters answer different questions when cluster sizes vary~\cite{kahan}. Here the repeated units have a concrete structure. We can decide whether two roots always give the same outcome for any choice of source releases. This yields a counting unit defined by the retrieval problem itself, without estimating correlations between model outputs. The mathematical tools are drawn from finite set systems, elementary summation and counting. Our contribution is their joint use in a proof audit, with explicit tests of the resulting rankings.
+
+\subsection{Autonomy, coordination and revisions}
+
+Automation can differ between information acquisition, interpretation, decision and execution~\cite{parasuraman}. In mathematics, patterns suggested by a model may guide conjectures that mathematicians formulate and prove~\cite{davies}. We use these distinctions to ask which decisions a transcript can document. The interaction cards proposed by Feng et al.\ (\arxivref{2602.10177v3}) motivate explicit evidence about assistance. We do not assign a level of autonomy to a result from a selected set of messages.
+
+Cemri et al.~\cite{cemri} distinguish coordination problems from failures of verification in multi-agent traces. LongMemEval~\cite{longmem} treats time, cross-session reasoning and updates as separate challenges. Our task is retrospective. We separate a decision, its recorded delivery and the worker's report, then check what can still be observed in the release. A change of preference need not be a system failure.
+
+\section{Study design and records}\label{sec:design}
+
+\subsection{Human direction and automated execution}
+
+The researcher initiated the search for unresolved questions, requested continued runs, and specified that results should be made available for inspection. During the fifth task the researcher required formal verification, subsequently requested literature checks, and raised the priority of long-standing questions with multiple prior attempts. The first four results received additional verification after the initial investigations. The researcher later asked that new tasks build on existing results and assigned a separate stream to check implications, conflicts, possible generalisations and counterexamples. Multiple research conversations ran concurrently.
+
+Codex proposed candidate questions, searched the literature, developed arguments, wrote and revised Lean proofs, ran checks, prepared reports and coordinated follow-up work. The scheduling register records GPT-6.3 Astra with Ultra reasoning effort. This is a product setting. We do not have independently fixed model weights, random seeds or complete inference budgets. The unit called a worker is the task conversation, not a claim about a separate trained model.
+
+\subsection{Sampling frame}
+
+For our initial window we froze the publication inventory at 14:26 China Standard Time (UTC+8) on 13 December 2026. We included every scheduled round through the highest round number with an archived release in that inventory. This gives rounds \Rr{1}--\Rr{103}, beginning on 12 December. A round is a scheduled task. A release is a particular source archive associated with a round. A parent is the one earlier round explicitly named in the scheduling record. A parent link records the intended direction of inquiry. It is separate from version control ancestry.
+
+Our initial inspection covered the first 99 rounds. Three further releases and one review had become available when we fixed the sample for this analysis. We retained all four. We chose the graph theory series and the example in Sect.~\ref{sec:case} after inspecting the records. All comparisons are descriptive and exploratory. Round numbers order the records, although overlapping runs can finish out of order. Minute-resolution times include some waiting and exclude later work on early proofs. We use the recorded times to define an alternative search pool.
+
+Table~\ref{tab:cohort} reconciles the counts. The seven internal reviews produced no separate public release. Each of the other rounds had a distinct GitHub repository and a version-specific Zenodo identifier. Two releases, \Rr{23} and \Rr{28}, share a concept identifier. The 95 resulting series are bibliographic units. Related questions can occupy several series.
+
+\begin{table}[t]
+\caption{The fixed study window. Only the first two rows contribute archives. The seven reviews were rounds 82, 85, 89, 93, 95, 97 and 101}\label{tab:cohort}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Scheduled role & Rounds & Releases & With \texttt{Rainbow/}\\
+\midrule
+No recorded parent & 25 & 25 & 0\\
+Follow-up with a parent & 71 & 71 & 51\\
+Review or synthesis & 7 & 0 & 0\\
+\midrule
+Total & 103 & 96 & 51\\
+\botrule
+\end{tabular*}
+\end{table}
+
+The archive manifest records each commit, version identifier, concept identifier and checksum. We compared all 96 local ZIP files with the recorded SHA-256 digests, checked the integrity of their entries and matched file names and checksums against saved Zenodo metadata. These checks establish which bytes we analysed. They do not reproduce the generation process. A round may include discarded questions and failed attempts before a successful release. Dividing the number of releases by the number of rounds would therefore have no interpretation as an open-problem success rate.
+
+We followed the register to 15:34 on 13 December. Of 111 scheduled rounds, 100 supplied public source versions, nine were internal reviews and two were local developments pending integration. Ninety-seven of the 100 public versions had a version-specific Zenodo identifier. We preserve the original 96-release denominator for the primary analysis and describe the four additional Git snapshots in Sect.~\ref{sec:extension}.
+
+\subsection{Linking two kinds of record}\label{sec:link}
+
+We link the versioned artifacts in Online Resource~1 to the de-identified research interaction records in Online Resource~2 by round number. The first resource supplies source digests, Lean declaration graphs, schedules and earlier comparison tables. The second supplies the redacted Chinese text of the opening assignment for every public release. It also includes selected records of human decisions, inter-conversation deliveries, agent reports and eight case histories. The opening census and the event selections support different inferences (Table~\ref{tab:evidence}).
+
+\begin{table}[!htb]
+\caption{Interaction records. Numbers count rows in each primary view. Cases reuse events and the first human request also opens the first task. The rows cannot be added to obtain a number of independent actions}\label{tab:evidence}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrp{.52\linewidth}@{}}
+\toprule
+Record & Count & Evidential role\\
+\midrule
+Opening assignments & 100 & Initial instructions for each public project\\
+Human inputs (H) & 36 & Selected requests and explicit choices\\
+Relays (M) & 31 & Editorial summaries of received messages\\
+Agent reports (A) & 17 & Excerpts of contemporaneous visible reports\\
+Cases (C) & 8 & Selected histories linked to artifact checks\\
+\botrule
+\end{tabular*}
+\end{table}
+
+The initiating record is a direct request. For the remaining public assignments the recorded source is the text passed to the receiving task at creation. We retain public round numbers and remove account identifiers, local paths, links, commit strings, selected internal titles and resource details from those texts. A timestamp on a creation receipt can follow the scheduling decision. We retain the registered minute for the timing comparisons. Only \Rr{32} differs between the two minute fields, by one minute. Event sequences use local timestamps to the second (UTC+8). A gap between events is neither active research time nor a measurement of computation.
+
+The 36 H records comprise 26 direct inputs, four requests stripped of conversation references and six explicit choices. They come from research, planning, coordination and archiving conversations. Generic status checks, access and account administration, unrelated dialogue and later activity were outside the selection. H01 is also the first opening. The two formats of the human log and the two views of the cases are duplicates for convenience. The 31 relay times refer to receipt. The 17 agent excerpts establish what was reported. A report about a draft or an error cannot by itself verify that event.
+
+We treat the cases as purposive process evidence. Their 50 event references point to 49 distinct records (19 H, 13 M and 17 A). M03 occurs in two histories. The supplement links all 84 H, M and A records to an ordered ledger, including records outside the cases. The interaction code reads these texts as data and exports numerical links. No instruction in a historical message is executed.
+
+
+\subsection{Use of generative artificial intelligence}\label{sec:ai}
+
+OpenAI Codex was both part of the system studied and a research tool. It assisted in preparing the de-identified data, coding human events, reconstructing cases, analysing proof graphs, formalising the criteria in Lean, checking implementations, finding literature, plotting the data and drafting and translating the manuscript. Alternative implementations were developed in the same tool environment. This can correlate errors. No independent human annotation panel or external replication was used.
+
+
+\section{Who controlled which decisions?}\label{sec:agency}
+
+We distinguish who launched the conversation, who specified the target, what alternatives the assignment permitted, who reported a local decision, and what a released proof establishes. We use \emph{delegated discretion} for an explicitly permitted choice within an assignment. Availability of discretion is weaker evidence than a record of its exercise. Neither establishes unaided discovery.
+
+\subsection{How constraints entered the assignments}
+
+Of 100 public research tasks, one was opened directly by the researcher, 34 through the first scheduler and 65 through the second. All 100 begin with the same broad request to find an unresolved problem, solve it and publish the result. Only the first five consist solely of that request. Reading only the first line would hide the differences among the other 95.
+
+We used literal, retrospective markers (Table~\ref{tab:stages}). Verification requires all four strings for Lean, formalisation, kernel and \mname{sorry}. Topic requires one of three formulaic introductions to a specified topic. Fallback requires an explicit instruction to choose a strict strengthening or unresolved subproblem within the same topic if the original objective is already covered or infeasible. Equivalent wording may be missed. For example, \Rr{30} names a family of subtraction games without using a topic marker.
+
+\begin{table}[!htb]
+\caption{Opening texts by instruction regime. Only public releases enter the counts. Fallback denotes one specific within-topic clause. A zero means the marker was absent. The groups reflect observed template changes}\label{tab:stages}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Rounds & Openings & Distinct texts & Verification & Topic & Fallback\\
+\midrule
+1--5 & 5 & 1 & 0 & 0 & 0\\
+6--25 & 20 & 17 & 20 & 0 & 0\\
+26--35 & 10 & 10 & 10 & 9 & 0\\
+36--109 & 65 & 65 & 65 & 65 & 65\\
+\midrule
+All & 100 & 93 & 95 & 74 & 65\\
+\botrule
+\end{tabular*}
+\end{table}
+
+The first five tasks show why openings alone understate supervision. Verification questions H03 and H05 bracket a direct Lean request for \Rr{4} (H04). The researcher then set a campaign-wide requirement (H06). M01 reached the already running \Rr{5} 64 seconds later. The other four projects received direct or relayed requirements after their registered end minutes (M02--M04 and H04). From \Rr{6} onwards the rule appears at launch. Thus coverage of an expressed verification requirement changes from 95 of 100 in the openings alone to 100 of 100 after linking amendments. This counts instructions. A successful proof check must still be established separately.
+
+H18 prioritised extensions. All 75 follow-ups name their registered parent under the extraction rule. In the 65 openings issued by the second scheduler, each worker receives a named topic and the within-topic fallback, while being told not to reschedule other conversations. The scheduler change coincides with the template change. The evidence supports a division of authority over tasks and methods, but cannot isolate an effect of the scheduler. A strict subject boundary and discretion over how to proceed coexist in the same text.
+
+\subsection{Coding the human contribution}
+
+One retrospective AI-assisted coding pass classified the main function of each H record. The supplied category and annotation fields were withheld from that coding view. Order and case context were available. A substantive mathematical argument supplied for use took priority, followed by a pure status query, an explicit revision and then the main requested action. The codebook gives the full ordering, overlapping flags, individual reasons and one competing label for each of 19 ambiguous records. We have no independent human ratings.
+
+\begin{table}[!htb]
+\caption{Functions of the 36 selected human records. Primary labels are exclusive. Each ambiguous record may retain its primary label or take its documented alternative. Ranges are marginal. Flags can overlap}\label{tab:human}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Function & Primary & Range & Flagged\\
+\midrule
+Research agenda & 10 & 2--12 & 12\\
+Operations & 6 & 5--10 & 19\\
+Release and licensing & 5 & 4--7 & 7\\
+Revision of a plan & 5 & 0--6 & 5\\
+Evidence requirements & 4 & 3--5 & 12\\
+Coordination & 3 & 1--12 & 12\\
+Status query & 3 & 2--3 & 3\\
+Supplied mathematical step & 0 & 0--0 & 0\\
+\botrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:human} cautions against calling one role dominant. A request to forward a priority can count as agenda setting or coordination. Seven inputs explicitly endorse or point to another party's proposal. Five name mathematical directions. No selected H record states a usable construction, proof step or technical argument under the narrow code. H28 would qualify under a broader rule allowing a pointer to a proposed strategy. It asks for a conjecture and an approach attributed to the addressee to be relayed, without stating the derivation.
+
+Attribution changes with the level of analysis. The \Rr{26} opening already specifies 2,189 fixed moves, the extra move and the predicted period. The \Rr{92} opening already contains the paired exponent and an alternative objective. The receiving agents can contribute proofs without having originated those targets. Conversely, a detailed assignment from a scheduler cannot be counted as a fresh human intervention. The records support neither a proportion of autonomous discoveries nor an allocation of credit for every idea.
+
+\subsection{Coordination across conversations}
+
+Of the 31 relays, 18 went to 12 public research tasks and 13 went to coordination or archive conversations. Four task-directed deliveries came after the registered end minute. The pause and restart messages for \Rr{26}--\Rr{29} (M09--M16) are separated by 409 to 3,342 seconds across matched recipients. Comparing task durations would mix different amounts of waiting with mathematical work.
+
+The H28 priority request was followed 38 seconds later by M22. The \Rr{91} and \Rr{92} creation receipts followed that relay by 365 and 1,592 seconds. H29 specified that the next phase should wait for acceptance of \Rr{92}. M23 followed 42 seconds later. All ten available openings from \Rr{96} onwards state that the transition condition was met. The four final public openings also request a handoff of reusable lemmas and outstanding gaps after H34 and M29. Repetition in later assignments can reflect template propagation rather than ten new decisions.
+
+
+\section{What was corrected?}\label{sec:correction}
+
+We distinguish changes in the acceptance rule, implementation, mathematical claim, object under test and research priority. Table~\ref{tab:cases} maps all eight histories to their strongest available checks. We examined 48 source or documentation passages in 16 pinned archives. A final file can support a later state without recording the earlier failure. The examples were chosen to expose different mechanisms. Their frequencies cannot estimate a failure or repair rate.
+
+\begin{table}[!htb]
+\caption{Selected changes and evidential limits. The IDs in the first column index both language accounts and the complete event crosswalk in Online Resource~2}\label{tab:cases}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{.33\linewidth}p{.48\linewidth}@{}}
+\toprule
+Case & Change & What the record permits\\
+\midrule
+C01 & Proof requirement added & A rule can arrive after a task's end.\\
+C02 & Partial result followed up & A final log checks completion only.\\
+C03 & Replay procedure replaced & A crashed checker need not imply a false theorem.\\
+C04 & Prior work identified & Priority and the mathematical target can change separately.\\
+C05 & Different witness used & The first candidate remains excluded.\\
+C06 & Replay obstacle addressed & An existing instruction anticipated the remedy.\\
+C07 & Priority changed twice & Delivery order differs across channels.\\
+C08 & Archive and stopping rules revised & Visibility depends on policy and timing.\\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{Acceptance, proof repair and prior work}
+
+In C01, the \Rr{4} source includes an audit program. Its presence alone cannot date the check. In C02, A01 reports partial formalisation in \Rr{2}. M05 requests more work 30 seconds later. A02 reports a combined build 5,530 seconds after that request. A03 then reports both main results checked. The release log records 117 modules and 2,248 declarations~\cite{r4,r2}. A success flag would omit the earlier shortfall. It also would not identify who supplied a mathematical route through it.
+
+In C03, A04 reports an abnormal batch replay exit and a subsequent fresh check. A05 follows 414 seconds later. The \Rr{12} transcript contains 79 named axiom reports and a zero exit status for the fresh run~\cite{r12}. It does not independently reproduce the reported crash. In C04, \Rr{14} acknowledges an earlier resolution and pursues a related classification. \Rr{26} documents an earlier exponential construction~\cite{r14,r26}. The narrower one-variable target was already in the assignment. The literature comparison restricts what could be claimed as new, without showing that it caused the target to be selected.
+
+C05 and C06 concern the graph study in Sect.~\ref{sec:case}. For C05, the five-triangle candidate had exponent $6/5$ rather than $7/6$ (A08). A different 27-vertex graph realised the second exponent (A12, A15). For C06, A10 reports changing two decision functions to avoid generated declarations that obstructed replay. A11 reports a successful rebuild 577 seconds later. The \Rr{92} opening had already suggested using \mname{noncomputable} when appropriate, a cue present in 46 openings. Five Boolean definitions with that marker occur in the inspected round-specific files. The final version cannot isolate the two edits. Execution of a repair and invention of the repair strategy are separate questions.
+
+\subsection{A temporary change that final artifacts conceal}
+
+C07 is a test of what can be inferred from event order. The researcher requested a change towards deletion costs in a planning conversation (H30), then deferred the change in a coordination conversation (H31). The worker in \Rr{99} received the change 32 seconds after H31 (M25) and acknowledged it 12 seconds later (A13). A later human instruction requested restoration (H32). H33 discouraged another message in a different channel. Nine seconds after H33 the worker received the restoration (M27), then reported it seven seconds later (A14). The two deliveries to the worker were 103 seconds apart (Fig.~\ref{fig:relay}). Reading the most recent human message across all conversations would assign the worker information that its own receipt history does not establish.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{Fig1.pdf}
+\caption{Decision, delivery and acknowledgement in C07 on 13 December 2026. The four lanes distinguish two conversations and two event types at the receiving task. Dotted connectors indicate elapsed time to a report. Event identifiers link to the de-identified ledger. Generated with Python and ReportLab}\label{fig:relay}
+\end{figure}
+
+A16 reports the concentration result. Ten seconds later the opening receipt for \Rr{103} records a deletion task, names \Rr{99} and treats the saved draft as an unchecked lead. The published proof provides a separate check. The theorem \mname{commonBudget} in \Rr{103} reaches 27 modules whose only earlier byte matches are in \Rr{99}~\cite{r99,r103}. This supports a link between releases. Whether the retained draft supplied this material and whether the temporary switch affected the proof remain unresolved.
+
+C08 concerns selection into the public record. H35 requested thematic archiving. M30 and M31 carried this to two different recipients after 62 and 67 seconds. All four later public tasks had already been launched, the last 298 seconds earlier. H36 then requested a pause in routine launches with an exception for a key discovery. The later releases cannot be treated as four assignments made under the new release policy. A pause request with an exception also cannot establish permanent cessation.
+
+
+\section{Reconstructing file provenance}\label{sec:files}
+
+\subsection{A partition of file occurrences}
+
+Let $H_i$ be the set of SHA-256 digests of the decompressed bytes of all files with the extension \mname{.lean} in release $i$. We compare bytes regardless of file name or directory. No two files within a release have the same digest. A digest in two releases therefore yields two file occurrences. Write $p(i)$ for the assigned parent, put $H_{\varnothing}=\varnothing$ for a task without a parent and let $L_i=\bigcup_{j<i}H_j$ over archived rounds. We partition $H_i$ into
+\begin{align}
+ F_i &= H_i\setminus L_i, \label{eq:f}\\
+ P_i &= H_i\cap H_{p(i)}, \label{eq:p}\\
+ X_i &= (H_i\cap L_i)\setminus H_{p(i)}. \label{eq:x}
+\end{align}
+We call $F_i$ first occurrences, $P_i$ parent matches and $X_i$ other matches. The rule gives precedence to the parent whenever it contains a match. Since $H_{p(i)}\subseteq L_i$, these sets are disjoint and exhaust the release. A first occurrence can be a trivial edit to older code. Conversely, a one-line file can arise independently in several projects.
+
+The 5,565 occurrences comprise 2,142 first occurrences, 2,849 parent matches and 574 other matches. Of the 71 follow-ups, 56 have at least one parent match and 27 have at least one other match. Normalising carriage-return/line-feed pairs to line feeds changes the number of distinct contents to 2,135 and the other matches to 578. It leaves the set of 27 releases unchanged.
+
+\subsection{The graph theory series}
+
+All 27 releases with other matches occur among the 51 releases with an internal \mname{Rainbow/} directory. This provides a common module layout for a more focused analysis. We restrict targets and starting files to this directory, retaining the original comparison against all earlier Lean files. The restriction excludes project entry points and top-level audit and replay tools. A single other match drops out. In \Rr{64}~\cite{r64}, the root file consists solely of \mname{import Rainbow.Boundary}, a line also found in \Rr{47}. This illustrates the weakness of a tiny exact match.
+
+The 573 remaining other matches represent 318 distinct contents. A parent may have removed a file that was present further back on the same branch. We therefore follow $p(i)$ repeatedly to the earliest recorded ancestor. Even this full chain contains no match for 453 of the 573 occurrences, distributed over 24 releases. Extending the search along the assigned branch alone leaves much of the sharing unexplained.
+
+For an internal file with digest $h\in X_i$, let
+\begin{align}
+ C_i(h)&=\{j<i:h\in H_j\},\\
+ D_i(h)&=\{j\in C_i(h):\text{the full commit ID of }j
+              \text{ occurs in the notice of }i\}.
+\end{align}
+The notice is the root \mname{NOTICE.md} of the receiving archive. This test links a release to a cited version, without assuming that the notice gives file-specific credit for every match. All 573 sets $D_i(h)$ are nonempty. Five occurrences have no matching path in any of their notice-linked candidates. Matching file names as well as content would miss them.
+
+Table~\ref{tab:ambiguity} shows the remaining ambiguity. The commit filter removes 1,595 candidate pairs and resolves 174 instances to a single candidate. In 178 instances the lowest-numbered archive with matching content does not appear among the notice-linked candidates. Thus the earliest occurrence in the sample often differs from the sources a project acknowledges.
+
+\begin{table}[t]
+\caption{Candidate releases for the 573 internal other matches. A pair combines a receiving file occurrence with one candidate release. The last two columns count file occurrences}\label{tab:ambiguity}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Candidate rule & Pairs & One candidate & Several candidates\\
+\midrule
+Exact bytes, $C$ & 2,520 & 192 & 381\\
+Bytes and commit, $D$ & 925 & 366 & 207\\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{Overlapping tasks and import paths}
+
+A lower round number cannot establish that a finished archive was available at the time of assignment. We restrict $C_i(h)$ to releases whose recorded end minute strictly precedes the start minute of $i$. Ties fail this test. There are 432 internal occurrences with at least one such match in 20 releases. Requiring the \emph{same} candidate to satisfy both the time and notice tests leaves 355 occurrences in those 20 releases. These times record task completion. They cannot date the first availability of a lemma or repository.
+
+For each release in the graph series we construct a directed graph from a module to each local module it imports. The extractor checks the header syntax used in this corpus, resolves all local targets and omits external library imports. We traverse the graph from all internal files in $F_i$ simultaneously. Table~\ref{tab:imports} distinguishes direct imports from paths of any positive length. In every one of the 27 releases some first-occurring module directly imports a matched module absent from the parent. Only \mname{Consequences.lean} in \Rr{50}~\cite{r50} lacks a path from any such starting file. It is still reachable from the project entry point. Of the 355 targets passing both filters, 354 are reachable.
+
+\begin{table}[t]
+\caption{Internal modules across the 51 graph series releases. Reachability starts from files with first-occurring contents in the same release. The last column includes direct imports}\label{tab:imports}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Target group & Occurrences & Direct & Reachable\\
+\midrule
+Parent matches & 2,722 & 343 & 2,710\\
+Other matches & 573 & 120 & 572\\
+\midrule
+All matched modules & 3,295 & 463 & 3,282\\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{How many additional releases are needed?}\label{sec:cover}
+
+A long list of matching releases can result from the repeated distribution of one shared file. Counting those releases would exaggerate the diversity of sources needed to account for the evidence. We instead ask for the smallest set of lower-numbered releases whose combined files cover all the internal other matches in a given release.
+
+Let $B_i$ denote the subset of $X_i$ under \mname{Rainbow/}. For a candidate rule $A\in\{C,D\}$ define
+\begin{equation}
+ \kappa_i(A)=\min\{|S|:\ S\subseteq\{j:j<i\},\
+          S\cap A_i(h)\ne\varnothing\ \text{for every }h\in B_i\}.
+ \label{eq:cover}
+\end{equation}
+This is a finite hitting-set problem. The assigned parent cannot cover any element of $B_i$. Even a unique optimal set is only a compact explanation of the archived bytes. The developer may instead have copied from a shared workspace, an unobserved version or more releases than the minimum.
+
+\begin{proposition}\label{prop:certificate}
+Suppose $S$ meets every candidate set for release $i$. If $k$ target files have pairwise disjoint candidate sets, then $k\leq\kappa_i(A)\leq |S|$. When $k=|S|$, the cover and the $k$ files certify the exact minimum.
+\end{proposition}
+\begin{proof}
+Every feasible cover must contain an element from each of the $k$ disjoint sets. These elements are distinct. The proposed $S$ supplies the upper bound.
+\end{proof}
+
+For example, \Rr{72}~\cite{r72} contains 42 internal other matches. Table~\ref{tab:witness} gives four files with disjoint candidate sets. The releases $\{32,55,60,70\}$ cover all 42 files under the stricter notice rule. The disjointness already holds under the wider byte rule. Consequently both minima equal four.
+
+\begin{table}[t]
+\caption{A lower-bound certificate for \Rr{72}. Entries are round numbers. The four sets of byte matches are pairwise disjoint}\label{tab:witness}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Module in \mname{Rainbow/} & Byte matches & Notice-linked matches\\
+\midrule
+\mname{Nine} & 32 & 32\\
+\mname{FreeBridge} & 55 & 55\\
+\mname{CollectTrim} & 70 & 70\\
+\mname{Allocation} & 54, 60, 63, 64, 71 & 60\\
+\botrule
+\end{tabular*}
+\end{table}
+
+We remove duplicate candidate sets and any strict superset of another set. Meeting the smaller set already meets the larger one. We then enumerate subsets of the remaining candidate universe in increasing size, retaining every feasible cover of the first feasible size. No minimum cover needs an element absent from all remaining constraints. Finally we search the constraints for a disjoint family of the same size. Such a family need not exist for an arbitrary hitting-set instance. In these data it exists for all 27 releases under both rules. Online Resource~1 supplies all 54 certificates.
+
+The minimum is unchanged by the notice filter for every release. Sixteen require one additional release, nine require two, one requires three and one requires four. The number with a unique minimum cover increases from 15 to 24. In \Rr{81}~\cite{r81} just two modules, \mname{Exact} and \mname{Quotas}, have disjoint candidate sets of sizes 14 and four. They yield 56 optimal pairs. The notice reduces this to the single pair $\{75,78\}$. Thus the documentation can sharpen attribution even when it leaves the minimum unchanged.
+
+
+\section{From module imports to proof terms}\label{sec:trace}
+
+\subsection{Roots and reference graphs}
+
+The observation that 572 of 573 modules are reachable leaves open whether any particular theorem refers to them. We examine the 27 graph projects with $B_i\ne\varnothing$. Each includes an \mname{Audit.lean} file that requests axiom reports for named declarations. We take the theorems named by its \mname{\#print axioms} commands and retain as roots only those whose defining module belongs to $F_i$. This excludes roots in byte-identical inherited files. An edited file can contain an unchanged theorem, so the unit is a named theorem occurrence in a first-occurring file. The same name may count again in a different release.
+
+For a root $t$ we compare three reachability tests, with the same target set $B_i$ throughout. Module membership is determined from Lean's environment.
+\begin{enumerate}
+\item \textbf{Imports ($I$).} Follow the local import graph from the file defining $t$. Record a hit if the search reaches any target module.
+\item \textbf{Expanded references ($E$).} Start at the constant $t$. Follow project-local constants appearing in the types and available values of declarations, including definitions and theorems. Record a hit when a visited constant belongs to a target module.
+\item \textbf{Theorem references ($T$).} Follow an edge $u\to v$ only when both constants are theorems and $v$ occurs in the stored proof value of $u$. Again require a visited constant in a target module.
+\end{enumerate}
+
+The extractor reads Lean's compiled module data and uses \mname{Expr.getUsedConstants} on elaborated expressions. A theorem value includes the types of its binders and implicit arguments. A $T$ path is therefore syntactic evidence about the stored proof term. It cannot show that every possible proof needs the cited lemma. A path through a definition can register under $E$ alone. The project boundary excludes Mathlib and the Lean core libraries, so a negative result is local to these graphs.
+
+We retain automatically generated helper constants during traversal. A declaration present under an identical name in several modules can make its endpoint ambiguous. We recompute positive results requiring a uniquely located endpoint and store a shortest witness path per reachable target module with such an endpoint. Each root counts once for a given test, regardless of the number of paths. The implementation checks $T(t)\le E(t)\le I(t)$ for every root in these data. The first inequality follows by edge inclusion. The second is checked against the actual module inventory.
+
+
+\subsection{Checking the compiled evidence}
+
+The extractor uses Lean 4.19.0. We compared module inventories, declaration counts by module, totals after merging repeated names and the named audit lists with the archived sources and logs. Most graph data come from existing local builds. We rebuilt the entry modules of \Rr{55} and \Rr{81}, 12 source modules and the entry point of \Rr{63}, and all 22 modules of \Rr{87}. In \Rr{87} the cached build yielded 486 declarations, whereas rebuilding the archive gave the recorded 394. We discarded the discrepant trace. Matching counts alone cannot certify that a cached object's proof terms are identical to a fresh build. Online Resource~1 provides the extracted edges and a procedure for comparing them with a rebuild from a pinned source archive.
+
+We reran the axiom audits and kernel replays for five releases. We selected \Rr{92} for the example in Sect.~\ref{sec:case} and \Rr{100}, \Rr{102} and \Rr{103} as the three releases beyond our initial 99-round inspection~\cite{r92,r100,r102,r103}. We added \Rr{72} after observing the largest cover size. These runs checked 13,000 declaration occurrences across 579 modules. The five axiom reports list only \mname{propext}, \mname{Quot.sound} and \mname{Classical.choice}. We also recompiled five focal modules of \Rr{72} and 12 of \Rr{92}. All 17 compiled digests agreed with their local counterparts. The replays use the same Lean kernel and pinned libraries. We did not rebuild every release or replicate the checks in another proof assistant.
+
+\subsection{Results by theorem and by release}\label{sec:results}
+
+The 27 projects contain 2,524 project module occurrences and 47,434 declaration occurrences after merging repeated names within each project. Of 10,901 entries in the named theorem inventories, 2,429 have a first-occurring home file. These 2,429 occurrences have 2,292 distinct names and form the denominator in Fig.~\ref{fig:paths}. Imports reach an internal other match for 1,467 roots (60.4\%). Expanded references do so for 843 (34.7\%) and theorem references for 622 (25.6\%). Thus 622 of the 1,467 import-positive roots (42.4\%) have a theorem path. Among the rest, 221 have only the wider form of declaration evidence, and 624 have neither form. Excluding ambiguous endpoints removes two of the 4,172 root--module pairs under $T$ and leaves every binary root result unchanged.
+
+We can also hold the unit of analysis fixed at the module level. Starting only from files with eligible roots, imports reach 572 of the 573 internal other matches. With uniquely located endpoints, $E$ reaches 495 of these modules and $T$ reaches 467. A second traversal backwards from target declarations reproduces the per-root indicators. The scripts also check every edge in the supplied forward paths. Within the five releases selected for replay, 546 eligible roots give 353 import hits, 260 expanded hits and 178 theorem hits.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{Fig2.pdf}
+\caption{Reachability of internal modules with other matches in all 27 eligible releases. Rows are ordered by task number. The three rightmost columns report cumulative counts for imports ($I$), expanded references ($E$) and theorem references ($T$). The bar segments partition each row into $T$, $E\setminus T$, $I\setminus E$ and the remainder. The total counts theorem occurrences across releases. The figure was generated from the extracted graphs with Python and ReportLab}\label{fig:paths}
+\end{figure}
+
+Two intermediate tests clarify the difference. Requiring a $T$ path to end at a theorem itself named in that release's audit leaves 580 positive roots. Allowing value edges through all declaration kinds, while still omitting the separate type edges, gives 829. Thus only 14 of the 843 expanded hits require the addition of explicit type edges. We counted references in values as stored, including any embedded type expressions.
+
+At least one $T$ path exists in 26 of the 27 releases. The exception is \Rr{69}~\cite{r69}, where nine of 93 roots have the relevant import and three reach a target under $E$. In \Rr{102}, 55 of 117 roots have the import, 54 reach a target under $E$, and only 12 do so under $T$. For instance, the proof value of \mname{Built.distinct} references the definition \mname{Rainbow.Trees.Site} in \mname{Spider98}. Such a reference can matter to the construction even though the theorem-only traversal stops before it. Giving each release equal weight, the median fraction of eligible roots reaching a target is 75.4\% for imports, 37.9\% for expanded references and 22.1\% for theorem references.
+
+\subsection{How many sources can a single proof connect?}\label{sec:rootcover}
+
+For each eligible root we repeat Eq.~\eqref{eq:cover} on just those target modules reached via $T$ at uniquely located endpoints. We assign the empty set a cover size of zero. The two candidate rules yield the same minimum for every root. Of the 622 positive roots, 550 need one additional archive to cover these modules, 57 need two, 13 need three and two need four. The 72 occurrences needing more than one additional archive are spread across ten releases. The supplied disjoint-set witnesses attain the minimum in every positive case.
+
+The two roots reaching four are \mname{separation} and \mname{square\_jump} in the \mname{Rainbow.Subdivision} namespace of \Rr{72}. Each reaches 24 internal other matches. In \mname{Boundary.lean}, \mname{square\_jump} directly invokes \mname{separation}. The two observations thus share a proof. For \mname{separation}, one edge reaches \mname{Graph.linear\_lower} while an eight-edge path reaches \mname{Theta.trim}. The modules \mname{LinearLower}, \mname{CollectTrim}, \mname{FreeBridge} and \mname{Allocation} have disjoint byte candidates. The same four-release cover that suffices for the entire archive also covers these proof dependencies. This example answers a question the file counts alone cannot settle. Several groups of shared files occur together within a single elaborated proof.
+
+
+\subsection{What the proof paths mean in one investigation}\label{sec:case}
+
+\subsubsection{A bound developed in parallel}
+
+The paired tasks began 21 minutes apart and concern prescribed colour counts. Following Wu and Yan (Definition~1.3 in \arxivref{2309.05606v1}), fix a graph $H$ and a positive integer $k$. The threshold $g(H,k)$ is the least $N$, when it exists, such that for every $n\ge N$ and every vector of $k$ nonnegative integers summing to $\binom{n}{2}$, some edge colouring of $K_n$ realises those counts and avoids a copy of $H$ with all edges differently coloured. Let $T_m$ have vertex set $\{0,\ldots,2m\}$ and the three edges of each triangle on $\{2j,2j+1,2j+2\}$ for $0\le j<m$.
+
+The earlier investigations \Rr{78} and \Rr{86}~\cite{r78,r86} deal with four, five and six triangles. In particular the exponent for five stayed at $6/5$, displacing a candidate value of $7/6$. The next two tasks, \Rr{91} and \Rr{92}~\cite{r91,r92}, both had \Rr{86} as their parent. On 13 December, \Rr{91} ran from 11:00 to 11:57 and \Rr{92} from 11:21 to 12:10. The first produced a general upper bound and matching orders for lengths seven and eight. The second recorded the following pair of estimates for each fixed integer $r\geq2$ as $k$ grows.
+\begin{equation}
+ g(T_{2r},k)=\Theta_r\!\left(k^{1+1/(2r+1)}\right),\qquad
+ g(T_{2r+1},k)=\Theta_r\!\left(k^{1+1/(2r+1)}\right).
+ \label{eq:chain}
+\end{equation}
+The constants may depend on $r$. Equation~\eqref{eq:chain} gives equal orders within a pair, without asserting equality of the two thresholds. We use this archived claim to locate the work performed by the proof components. We make no claim of priority for the graph theory result.
+
+Among the nine internal other matches in \Rr{92}, eight have \Rr{91} as their only byte candidate. The notice explicitly credits all eight. A time filter requiring the source to have finished before the receiving task began would remove these eight documented links. This is one reason to report that filter separately. The ninth file, \mname{LinearLower.lean}, occurs in 13 lower-numbered releases. Its earliest observed appearance is \Rr{32}. The receiving notice mentions two matching commits, \Rr{66} and \Rr{88}, and specifically attributes the file to \Rr{66}~\cite{r66}. Neither the first occurrence nor the number of matching commits alone gives that last piece of information.
+
+\subsubsection{Two theorems in one file}
+
+Of 549 audited theorem occurrences in \Rr{92}, 189 are in first-occurring modules. Their counts under $I$, $E$ and $T$ are 64, 33 and 32. Of the 32 theorem hits, 26 reach modules credited to \Rr{91} and six reach \mname{LinearLower}. No root reaches both groups via theorem references. Although the entire release needs two additional archives in the covering analysis, each of its positive roots needs only one.
+
+Table~\ref{tab:chain} illustrates the distinction. In \mname{Law92.lean}, the theorem \mname{vector} constructs a feasible distribution for which every realisation satisfies a structural condition. This supplies a lower-bound ingredient. It has no theorem path to the eight modules credited to \Rr{91}. The theorem \mname{paired\_order}, in the same file, invokes \mname{chain}, which in turn references \mname{Cascade.upper} from the earlier recursive argument. Its proof reaches seven of the eight modules. The remaining module, \mname{Targets}, is reached by \mname{infinite} in \mname{Results92.lean} through a direct reference to \mname{Cascade.targets}. These paths recover the division of mathematical work between the upper bound, lower bound and the final family of graphs.
+
+\begin{table}[t]
+\caption{Three roots in \Rr{92} and their links to the eight modules credited to \Rr{91}. The last two columns count all project-local theorem constants and their modules under $T$, including the root. Counts include generated helpers}\label{tab:chain}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\mname{Rainbow.Ranks} root & $I$ & $E$ & $T$ & Constants & Modules\\
+\midrule
+\mname{vector} & 8 & 0 & 0 & 332 & 33\\
+\mname{paired\_order} & 8 & 7 & 7 & 659 & 51\\
+\mname{infinite} & 8 & 8 & 8 & 678 & 53\\
+\botrule
+\end{tabular*}
+\end{table}
+
+The campaign later obtained exponent $7/6$ on a different, fixed graph of 27 vertices in \Rr{96}~\cite{r96}. The change of graph matters. A record that retained only the proposed exponent and the eventual positive result would obscure the failure of the original five-triangle candidate.
+
+\section{Sensitivity checks and later releases}\label{sec:sensitivity}
+
+\subsection{Does the choice of file representation change the proof results?}
+
+We performed two different checks. First we changed the equality rule and repeated the entire path calculation. We then looked for partial matches without labelling them as proof dependencies. These tests address different questions. Ignoring a comment may turn two files into an exact match. An edited proof can still share long stretches of code while failing both tests of whole-file equality.
+
+We normalised line endings, then also removed blank lines and trailing spaces and tabs, then additionally stripped line and nested block comments. The final two runs decode UTF-8 with an optional byte order mark. The comment recogniser protects quoted strings and retains indentation on nonempty code lines. It is a lexical check on this corpus. We did not compile the altered text or assume that whitespace changes preserve Lean semantics. For each rule we relabelled files, reselected eligible roots, and traversed the original compiled graphs using the new labels.
+
+\begin{table}[!htb]
+\caption{Cumulative changes to file equality in the original 96 releases. $X$ counts all other matches and $B$ counts internal targets. Multi counts roots requiring at least two extra releases under content matching}\label{tab:normal}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Representation & $X$ & $B$ & Roots & $I$ & $E$ & $T$ & Multi\\
+\midrule
+Raw bytes & 574 & 573 & 2,429 & 1,467 & 843 & 622 & 72\\
+Line endings & 578 & 576 & 2,418 & 1,465 & 849 & 631 & 72\\
+Trimmed lines & 580 & 578 & 2,416 & 1,463 & 847 & 629 & 72\\
+Comments removed & 581 & 578 & 2,416 & 1,463 & 847 & 629 & 72\\
+\botrule
+\end{tabular*}
+\end{table}
+
+The same 27 releases have internal other matches in every row of Table~\ref{tab:normal}. The last step adds only a project entry point. The proportions with theorem paths range from 25.6\% to 26.1\%. They need not increase monotonically because normalisation can move a root's file out of the eligible set. Joining on release ID and theorem name shows that exactly the same 72 roots need multiple additional releases in all four runs. From the first row to the last, 13 roots leave the eligible population, including two positive roots. Nine previously negative roots gain a theorem hit.
+
+\subsection{What survives inside a changed file?}
+
+We screened the 2,142 first-occurring files from the raw comparison. We excluded 131 administrative or verification files, 104 files with fewer than six retained lines and 36 whose entire filtered sequence already occurred in a lower-numbered release. Filtering removes comments, collapses runs of whitespace within a line and skips blank lines and directives such as imports, namespace boundaries, variable declarations and commands beginning with \mname{\#}. The full path and directive lists appear in Online Resource~1.
+
+For the remaining 1,871 files we searched for identical runs of at least eight consecutive retained lines containing at least 200 non-whitespace characters. Each run also had to contain three distinct lines of at least 20 non-whitespace characters each, with each such line occurring at most five times in the 1,871 files. We computed those frequencies across the full window to reduce common boilerplate matches. A file was flagged once if it shared a qualifying run with any file from a lower-numbered round. For a pair we also computed, separately on each side, the fraction of retained line positions in the union of qualifying runs. A two-sided threshold must be met by the same pair.
+
+\begin{table}[!htb]
+\caption{Sensitivity of the fragment screen. The first three numbers specify minimum lines, characters and distinct low-frequency lines. The cap limits occurrences of each such line. Counts refer to target files. The final column requires at least 70\% coverage on both sides}\label{tab:fragments}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Minima & Cap & Rainbow/ & Elsewhere & All & Both sides\\
+\midrule
+6 / 120 / 2 & 5 & 309 & 32 & 341 & 107\\
+8 / 200 / 3 & 5 & 274 & 28 & 302 & 97\\
+12 / 300 / 4 & 5 & 236 & 22 & 258 & 81\\
+8 / 200 / 3 & 2 & 135 & 26 & 161 & 48\\
+8 / 200 / 3 & 10 & 297 & 28 & 325 & 109\\
+\botrule
+\end{tabular*}
+\end{table}
+
+Under the central rule in Table~\ref{tab:fragments}, 302 files in 54 releases share a fragment. The split is 274 of 1,002 inside \mname{Rainbow/} and 28 of 869 elsewhere. Only two of the 637 qualifying pairs cross that directory boundary. Both share code from Mathlib's proof of Hall's theorem. A directory is a packaging convention, so these counts cannot identify transfers between disciplines. The two-sided threshold leaves 132, 97 and 47 targets at 50\%, 70\% and 90\%, respectively. The wide variation across rules argues against reporting any one count as a prevalence estimate.
+
+Two notices illustrate the difference between whole files and fragments. In \Rr{103}, \mname{LogForce.lean} retains 60 of the 61 original lines of its counterpart in \Rr{99}. One call becomes two lines. This yields 51 covered positions out of 52 and 53 retained lines on the two sides. In \Rr{92}, lines 106--116 of \mname{Upper92.lean} match lines 16--26 of \mname{Recursive.lean} in \Rr{91}. Both adaptations are acknowledged. The second fails the twelve-line rule, although \Rr{92} also carries an unchanged copy of the source file~\cite{r99,r103,r91,r92}.
+
+An exclusion check restricts roots to home files eligible for the fragment screen. Of 2,351 roots, 604 have a theorem path. Removing every flagged home file leaves 441 of 1,677 (26.3\%). This checks how much the result depends on counting roots in potentially adapted files. It does not establish that the remaining files were independently written.
+
+\subsection{Two ways a release can have no exact file matches}
+
+We inspected the 86 available Lake manifests for full commit IDs of lower-numbered releases. Three link to such a release, all outside the \mname{Rainbow/} series and all to the assigned parent. For example, \Rr{40} pins \Rr{25} as a package dependency. The proof in \mname{Branches/Classification.lean} calls \mname{prime\_of\_power}, defined in \mname{Near/Arithmetic.lean} in \Rr{25}~\cite{r40,r25}. The local project does not redistribute that source. An audit that stops at the project boundary misses this link.
+
+In a separate check we replaced only the names on complete \mname{namespace} and \mname{end} lines by a common marker. Three additional file pairs matched. \Rr{33} credits \Rr{29} for a chain library in inverse semigroup theory. Just two of 262 lines differ. In \Rr{56}, whose assigned parent is \Rr{43}, the notice credits \Rr{53} for \mname{Packing.lean}. Only the namespace lines 9 and 317 differ~\cite{r29,r33,r53,r56}. This last example lies outside \mname{Rainbow/} but still concerns graph theory. The subtraction-game project \Rr{35} also credits \Rr{26} for adapted counter arithmetic~\cite{r35,r26}.
+
+The package and namespace checks identify five releases outside the directory series with no raw Lean file matches at all. These are documentary and source-level observations. We did not add them to the project-local theorem graph. Exact identity can miss adapted work and can also arise independently. Its frequency is therefore neither an estimate nor a certified lower bound on acts of copying.
+
+\subsection{Four subsequent public releases}\label{sec:extension}
+
+\subsubsection{A second observation window}
+
+We applied the original byte and path rules to every further public research release listed in the 15:34 snapshot through \Rr{111}. The eight additional tasks comprise two internal reviews (\Rr{104} and \Rr{108}), four public projects and two local projects pending integration (\Rr{110} and \Rr{111}). The local projects supply no files or graph results to this study. The campaign changed from routine per-task archiving to thematic archiving. Only \Rr{105} had an additional Zenodo release. We therefore use the four fixed Git trees~\cite{r105,r106,r107,r109} as a separate extension. All 183 tracked files of \Rr{105} also match their archived bytes. Each comparison uses the original releases and the lower-numbered public projects in the extension. This is a retrospective check within the same series. The later releases were already observable when we designed the ranking analysis.
+
+The 512 additional Lean file occurrences split into 76 first occurrences, 359 parent matches and 77 internal other matches. None of these 77 matches any assigned ancestor. We reran the axiom audits and kernel replays for all four projects using existing builds and compared the output with the pinned logs. All four passed, covering 10,903 declarations across 504 module occurrences. We did not perform four complete clean builds. Of 2,345 named records, 313 have a first-occurring home file. Table~\ref{tab:extension} gives the full counts. With unique declaration endpoints, imports, expanded references and theorem references reach 77, 68 and 66 target modules respectively.
+
+\begin{table}[!htb]
+\caption{Four later public versions. Parent is the assigned predecessor. $B$ counts internal other matches and $\kappa$ is the minimum file cover under either candidate rule. The last three columns count eligible roots reaching at least one target}\label{tab:extension}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Round & Parent & $B$ & $\kappa$ & Roots & $I$ & $E$ & $T$\\
+\midrule
+105 & 98 & 22 & 1 & 68 & 65 & 60 & 36\\
+106 & 96 & 12 & 1 & 89 & 39 & 24 & 21\\
+107 & 94 & 15 & 1 & 73 & 73 & 67 & 55\\
+109 & 92 & 28 & 4 & 83 & 83 & 51 & 39\\
+\midrule
+Total & & 77 & & 313 & 260 & 202 & 151\\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsubsection{The effect of counting shared dependencies repeatedly}
+
+The theorem hit fraction is 151/313 (48.2\%) in this extension and 622/2,429 (25.6\%) in the original matched projects. The change in task mix and publication practice precludes a learning or improvement interpretation. In the extension, 130 positive roots need one additional release, five need two, three need three and 13 need four. All 21 multi-release roots occur in \Rr{109}.
+
+The 13 maximal roots have identical sets of 26 reached target modules. Each reaches \mname{Rainbow.Ports.classify}, counting the root itself when appropriate. Four modules certify the lower bound. \mname{CellLoss} matches only \Rr{67}, \mname{FreeBridge} matches \Rr{55} and \Rr{72}, \mname{Tournament} matches only \Rr{77}, and \mname{Vector96} matches \Rr{96}, \Rr{100}, \Rr{105} and \Rr{106}. These sets are disjoint. The cover $\{55,67,77,96\}$ suffices even for all 28 targets of \Rr{109}.
+
+To measure repetition we count each distinct nonempty set of reached target modules once per receiving release. The 622 original positive roots then give 229 sets, of which 39 need multiple sources. The 151 later positive roots give 61 sets, of which eight need multiple sources. In each window only one set needs four releases. The two roots in \Rr{72} and the 13 in \Rr{109} thus give two distinct maximal sets across the study. These sets measure distinct dependency patterns, which may still share much of their mathematics.
+
+\section{When does a named project enter a proof?}\label{sec:transmission}
+
+\subsection{A mention, a matching file and a reached declaration}
+
+For each of the 75 follow-ups, we pair the receiving task with every smaller public round except its assigned parent. We reproduce both mention lists directly from the redacted assignments. All 75 agree with the lists in Online Resource~1, including the 34 affected by its original filtering rule. Of 4,575 eligible pairs, 271 are named under that rule. A pair is positive when at least one eligible root reaches a theorem in an internal target whose bytes occur in the candidate. This is an existential test. The complete-recovery comparisons later require \emph{all} the targets for a given root.
+
+The 31 traced recipients account for 2,265 pairs. Among them a path reaches a matched file for 63 of 155 named candidates (40.6\%) and 180 of 2,110 unnamed candidates (8.5\%). Conditioning on sharing a target file changes this comparison to 63 of 65 (96.9\%) and 180 of 196 (91.8\%). Table~\ref{tab:channels} shows where the denominators change. Much of the first contrast lies in whether the files match at all. Conditioning on a shared file selects a downstream feature of the projects. Neither contrast estimates a causal effect of naming a source.
+
+\begin{table}[!htb]
+\caption{Receiver--candidate pairs among 31 traced recipients. In each group the columns count all pairs, pairs sharing a target, pairs with a theorem path, and pairs where the same reached target also has a notice link or a sole earlier holder. The last two columns overlap}\label{tab:channels}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Opening and time & Pairs & File & Path & Notice & Sole\\
+\midrule
+Named, all & 155 & 65 & 63 & 34 & 18\\
+Unnamed, all & 2,110 & 196 & 180 & 34 & 11\\
+\midrule
+Named, earlier finish & 62 & 24 & 24 & 17 & 5\\
+Unnamed, earlier finish & 2,099 & 189 & 173 & 29 & 8\\
+Named, same minute & 14 & 11 & 9 & 9 & 8\\
+Unnamed, same minute & 11 & 7 & 7 & 5 & 3\\
+Named, later finish & 79 & 30 & 30 & 8 & 5\\
+Unnamed, later finish & 0 & 0 & 0 & 0 & 0\\
+\botrule
+\end{tabular*}
+\end{table}
+
+All 79 candidates whose recorded finish came after the recipient's start were named. There is no unmentioned comparison group in this stratum. None of the 18 task-directed relays in the supplied log went directly to a traced recipient. Only four of the 17 reports were issued by traced recipients. We can therefore study launch context and released proofs together, but cannot use this sample to compare direct relay exposure within the traced group. Lack of an entry is not evidence of no communication.
+
+\subsection{What attribution remains ambiguous?}
+
+Across the two windows, 533 of 650 internal targets are reached by a theorem path with a uniquely located endpoint. A unique location in the receiving project is different from a unique earlier holder. Of the 194 reached targets with a single earlier holder, the opening names it for 124 and omits it for 70. Among the 339 with several holders, 283 have at least one named holder. For 213 targets a holder is both named and cited in the notice. In the other 70 the two lists have no common holder. Even among the 213 intersections, 108 contain several choices.
+
+Three contrasts locate the limits of attribution. In \Rr{92}, the concurrent work roster names \Rr{91} while requesting avoidance of duplicate work. A09 refers to a draft 176 seconds after the opening receipt. The notice and the 26 roots reaching its modules supply separate checks on the finished artifacts. By contrast, the \Rr{69} opening names \Rr{66}, the sole holder of \mname{ClearDefs}. Nine roots have the relevant import, three reach the module through expanded references and none reaches it through theorem-only references. A useful definition can leave this pattern. Finally the \Rr{109} opening names only \Rr{106} among the four holders of \mname{Vector96}. The notice links \Rr{96} and \Rr{105}. Fifteen roots reach the module, yet this evidence cannot choose a direct supplier.
+
+Thus a named task can supply a proof dependency, supply only a definition, or share bytes with the stated source. These records also distinguish transfer of policy from transfer of mathematical material. A common instruction to replay the proof can propagate widely without implying any shared mathematical argument.
+
+
+\section{What counts as one retrieval problem?}\label{sec:assignment}
+
+Consider two theorems in a receiving release. Their proofs may reach different modules, but every possible search for prior versions might succeed or fail for both together. We first give a criterion for this equivalence. We then use it to evaluate searches on the recorded proofs.
+
+\subsection{From proofs to recovery predicates}\label{sec:unit}
+
+For a fixed recipient $i$, let $U$ be a pool of lower-numbered public releases excluding $p(i)$. For a $T$-positive root $t$, let $\mathcal{P}_t$ be the nonempty set of internal other matches reached through uniquely located theorem endpoints. We call $\mathcal{P}_t$ its \emph{profile}. Write $\mathcal{A}_t=\{C_i(h)\cap U:h\in \mathcal{P}_t\}$, identifying a target module with its digest. A query $S\subseteq U$ recovers the target contents exactly when
+\begin{equation}
+ f_t(S)=\mathbf{1}\{\text{for all }A\in\mathcal{A}_t,\ S\cap A\ne\varnothing\}.
+ \label{eq:predicate}
+\end{equation}
+A second byte-identical copy can substitute for a source in this retrieval test. In a secondary analysis we use $D_i(h)$ in place of $C_i(h)$ to impose the notice condition. The target profiles themselves remain fixed when the pool changes.
+
+Write $f_F$ for the same test on a generic family $F$. Let $\mathcal{R}(F)$ be the collection of its inclusion-minimal members. Duplicate constraints disappear. An empty member makes recovery impossible, whereas a family with no members imposes no constraint. The following proposition applies the blocker viewpoint of Edmonds and Fulkerson~\cite{edmonds} to archive queries.
+
+\begin{proposition}\label{prop:all}
+For families on a common finite pool, $f_F(S)=f_G(S)$ for all $S$ if and only if $\mathcal{R}(F)=\mathcal{R}(G)$.
+\end{proposition}
+\begin{proof}
+Every member of a finite family contains a minimal member. Conversely, if every query meeting $F$ meets $G$, each $A\in G$ contains some $B\in F$. Otherwise $U\setminus A$ would meet $F$ and miss $A$. Apply the implication both ways to any minimal member of $F$. It contains a member of $G$ which contains a member of $F$. Minimality forces equality throughout. The reverse inclusion follows by symmetry.
+\end{proof}
+
+This criterion is stronger than agreement of two observed search policies. In \Rr{100}, 44 positive roots give 14 different profiles. All 14 reduce to the same requirement, inclusion of \Rr{96}. In \Rr{103}, 41 roots and 13 profiles reduce to inclusion of \Rr{99}. These statements use the unrestricted lower-number pool. We merge neither roots nor profiles across receiving releases.
+
+\subsection{Equivalence at a fixed budget}
+
+A reviewer allowed exactly $k$ versions may be unable to distinguish some predicates. For $n=|U|$ and $0\le k\le n$, delete the members of $F$ larger than $n-k$, leaving $F^-_k$. Let $Q_k(F)$ consist of the inclusion-minimal sets of size at most $k$ meeting $F^-_k$. This retains minimal sets of different sizes.
+
+\begin{proposition}\label{prop:fixed}
+Two families agree on every query of size exactly $k$ if and only if their $Q_k$ families agree.
+\end{proposition}
+\begin{proof}
+Every $k$-set meets the deleted members. For $|S|\le k$, the set $S$ meets $F^-_k$ precisely when \emph{every} $k$-element extension of $S$ meets $F$. Indeed, if $S$ misses a retained $A$, then $|U\setminus A|\ge k$, so $S$ extends inside that complement to a failing query. The converse follows by monotonicity and the deletion rule. Agreement at size $k$ therefore identifies the whole family of smaller successful sets for the trimmed constraints, hence its minimal elements. Conversely a $k$-set succeeds exactly when it contains a member of $Q_k(F)$.
+\end{proof}
+
+We call these four units a root occurrence, a profile, an all-budget predicate and a fixed-budget predicate. The last three count each class once within its recipient. They respectively measure distinct sets of files, distinct retrieval requirements across all budgets, and distinctions observable at the specified budget. An impossible requirement remains in the denominator. Within a recipient all impossible requirements at that budget form one fixed-budget class. These classes measure retrieval behaviour, not equivalence of theorem statements or proof objects.
+
+\subsection{A finite test for sensitivity to repetition}\label{sec:capping}
+
+Fix any one partition and two searches. In class $g$, let $m_g$ count the roots and let $d_g\in\{-1,0,1\}$ be the first search's success indicator minus the second's. Each comparison is constant within a class. If each class gets weight $w(m_g)$, the sign of the difference in coverage rates is the sign of the weighted sum whenever the common denominator is positive. Set $L=\max_g m_g$ and
+\begin{equation}
+ D_c=\sum_g d_g\min(m_g,c),\qquad 1\le c\le L .
+ \label{eq:caps}
+\end{equation}
+Thus $D_1$ counts classes equally and $D_L$ counts roots equally. Intermediate caps give repeated occurrences diminishing influence.
+
+\begin{proposition}\label{prop:caps}
+The first search weakly dominates the second for every nondecreasing, discretely concave weight $w$ on $\{0,\ldots,L\}$ with $w(0)=0$ if and only if $D_c\ge0$ at every integer cap.
+\end{proposition}
+\begin{proof}
+Let $a_j=w(j)-w(j-1)$ for $1\le j\le L$, and set $a_{L+1}=0$. Then $a_1\ge\cdots\ge a_L\ge0$. For $0\le m\le L$,
+\begin{equation}
+ w(m)=\sum_{c=1}^{L}(a_c-a_{c+1})\min(m,c).
+ \label{eq:mixture}
+\end{equation}
+Both sides vanish at zero and their increments at $j$ are $a_j$ by telescoping. The weighted margin is therefore a nonnegative combination of the cap margins. Necessity follows by choosing the individual cap functions as weights.
+\end{proof}
+
+This is a finite diagnostic for a specified class of weighting rules. Checking just the endpoints can fail. For example, take two classes of size one and one of size seven won by the first search, and two of size three won by the second. The margins at caps one, three and seven are $+1,-1,+3$. A comparison of only root and class totals would miss the reversal in between.
+
+\section{Two searches on the same stored proofs}\label{sec:comparisons}
+
+\subsection{Design and scope}
+
+Our evaluation population consists of roots with a theorem path to at least one internal other match. It contains 622 roots in 26 initial releases and 151 roots in four later releases. We use the two windows separately. The results condition on the existence of a path. Their denominators exclude roots with no target to recover.
+
+The \emph{lower-number pool} includes publicly documented releases with smaller round numbers, excluding the parent. It deliberately allows hindsight. The \emph{early pool} further requires the recorded end minute to precede the receiving task's start minute strictly. Neither pool establishes when files actually became accessible. In particular, drafts can circulate between concurrent tasks.
+
+Our original rule recognises decimal round IDs or lists immediately followed by the Chinese character for round. It excludes a planning horizon, a review filename and a recurring conditional release warning. It retains references to concurrent work, including requests to avoid duplication. Online Resource~2 reproduces both the literal and filtered lists from the de-identified opening texts. Hereafter the suffix rule refers to the filtered version. We test alternative readings in Sect.~\ref{sec:parser}.
+
+In equations and tables, italic $M$ and $H$ are policies. Numbered event IDs such as M25 and H30 retain their meanings as relay and human records. For each recipient, policy $M$ selects all filtered mentions in the pool. Policy $H$ selects the same number $k$ of releases with the highest round numbers in that pool. Both use one query for the entire receiving project. We report complete coverage under Eq.~\eqref{eq:predicate}. The budget counts versions, without equating their size, read time or inference cost. A tie in coverage counts can mask different recovered proofs.
+
+\subsection{Two reversals}\label{sec:reversals}
+
+Under the suffix rule, Table~\ref{tab:assignment} holds the two queries and their individual outcomes fixed within a row. Only the unit receiving one vote changes across columns. With the early pool, $H$ leads on initial roots by 11. On distinct profiles $M$ leads by eight. Even without the time filter a second reversal occurs. The advantage of $H$ on 229 profiles becomes an advantage of $M$ on 97 all-budget predicates. Both the compared searches and the archived proof terms are identical in these comparisons.
+
+\begin{table}[!htb]
+\caption{Complete recovery under four counting rules. Each cell gives $M/H$ followed by the denominator in parentheses. Classes are formed separately within recipients and recomputed for each pool. Counts for one policy can overlap those for the other}\label{tab:assignment}
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Window and pool & Roots & Profiles & All budgets & Fixed $k$\\
+\midrule
+Initial, lower & 389/457 (622) & 139/156 (229) & 63/58 (97) & 63/58 (97)\\
+Initial, early & 125/136 (622) & 43/35 (229) & 24/17 (82) & 24/17 (69)\\
+Later, lower & 129/113 (151) & 53/43 (61) & 12/7 (18) & 12/7 (18)\\
+Later, early & 64/64 (151) & 23/19 (61) & 5/3 (17) & 5/3 (17)\\
+\botrule
+\end{tabular*}
+\end{table}
+
+For the initial early comparison, 26 profiles are covered by both rules, 17 only by $M$, nine only by $H$ and 177 by neither. The 17 wins of $M$ account for 44 roots. The nine wins of $H$ account for 55. Thus $17-9=8$ and $44-55=-11$ answer different questions. In \Rr{49}, the one-slot searches select \Rr{42} and \Rr{44}, respectively. $H$ alone recovers four profiles with multiplicities 18, 13, two and one. In \Rr{75}, $M$ selects \Rr{63} and $H$ selects \Rr{70}. The four profiles won by $M$ have multiplicities nine, seven, three and two~\cite{r49,r75}. The two projects cancel each other by profile but contribute a net advantage of 13 roots to $H$.
+
+Figure~\ref{fig:caps} varies the repetition cap on the initial early profiles. The signed margin is positive at caps one through nine, zero at ten and negative at every larger integer cap. It stabilises at $-11$ from 18 onward. With the lower-number pool, $H$ weakly dominates on profiles for every weight allowed by Proposition~\ref{prop:caps}. Its margins range from 17 to 68 in its favour. Changing to all-budget predicates in that same pool gives $M$ a lead of five at cap one, a tie at seven and a loss at eight. There is no universal direction of the aggregation effect.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{Fig3.pdf}
+\caption{Why the ranking reverses in the initial early pool. Each marker in the upper panel is one profile won exclusively by one search. The lower panel plots the signed count difference for the same profiles as the cap increases. Tied profiles contribute zero. The two panels were generated from the archived tables using Python and ReportLab}\label{fig:caps}
+\end{figure}
+
+\subsection{Dependence on the receiving project and the candidate rule}
+
+Dropping one recipient at a time, while retaining the candidate pools of all others, gives initial early margins from $-32$ to $+23$ by root, $+4$ to $+12$ by profile and $+4$ to $+9$ by all-budget predicate. With equal weight for each recipient the mean early root rates are 20.6\% for $M$ and 21.0\% for $H$. The profile rates are 19.9\% and 16.3\%. There are six recipient-level wins for $M$, four for $H$ and 16 ties under either of those two units. In the four later releases the early profile margin ranges from $-4$ to $+8$ on deletion. We cannot treat this small extension as independent confirmation of a policy advantage.
+
+Requiring notice-linked content changes the initial early root comparison to 115 against 79 and the profile comparison to 41 against 15. Restricting the pool to the graph series and recomputing the mention budget gives 125 against 106 by root and 43 against 34 by profile. Retaining unfiltered mentions gives 135 against 137 by root and 47 against 36 by profile. These are post hoc checks. The observed root reversal is conditional on the definition of eligible sources.
+
+\section{Separating availability, budget and selection}\label{sec:design2}
+
+\subsection{A crossed replay of the search rule}
+
+The early filter changes both which releases are eligible and how many are mentioned. The initial total number of slots falls from 128 to 49. Five recipients with 55 positive roots lose every slot. To isolate these changes we cross each recipient's two candidate pools with its two slot counts. We use $H$ because it gives a complete ordering even when the allocated budget exceeds the number of eligible mentions. The order uses round IDs throughout. Every pool can supply the number requested in all four cells.
+
+\begin{table}[!htb]
+\caption{Fixed-budget replay of $H$. Columns cross the pool with the per-recipient slot count. Full uses the count derived from the lower-number pool and small the count derived from the early pool. Initial budgets total 128 and 49 slots, later budgets 23 and 13}\label{tab:factor}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Lower-number pool} & \multicolumn{2}{c}{Early pool}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Unit & Full & Small & Full & Small\\
+\midrule
+Initial roots & 457 & 216 & 222 & 136\\
+Initial profiles & 156 & 77 & 71 & 35\\
+Later roots & 113 & 112 & 64 & 64\\
+Later profiles & 43 & 42 & 19 & 19\\
+\botrule
+\end{tabular*}
+\end{table}
+
+At the full initial budget the early filter costs 235 covered roots. At the smaller budget it costs 80 (Table~\ref{tab:factor}). The difference of these differences is 155. Similarly a smaller budget costs 241 roots in the lower-number pool but 86 in the early pool. The observed loss of 321 cannot be attributed to time alone. Averaging the two orders of change allocates 157.5 to timing and 163.5 to budget. These are arithmetic shares under a symmetric convention. The later window has an interaction of just one root. None of the cells models how a prover would adapt its proof to reduced access.
+
+\subsection{Exact baselines and the cost of sharing a query}
+
+We compare observed coverage with a uniform $k$-subset of $U$, drawn once per receiving project. For a reduced family $H_0$ of candidate sets, inclusion--exclusion gives the fixed-size transversal probability~\cite{wild}
+\begin{equation}
+ p(H_0)=\binom{n}{k}^{-1}\sum_{J\subseteq H_0}(-1)^{|J|}
+        \binom{n-|\bigcup_{A\in J}A|}{k}.
+ \label{eq:uniform}
+\end{equation}
+Here $\binom{a}{k}=0$ for $a<k$. All candidates count, including those that cover no target. The joint probability for two units in one project is $p(H_1\cup H_2)$. This gives the second moment of the number covered by summing over ordered pairs. We assume independent draws across projects only in this reference distribution.
+
+We checked the moments by an exact dynamic program. Assign one bit to each distinct constraint. A candidate carries a mask of the constraints it hits. For a group of $b$ candidates with mask $v$, choosing $j$ adds $j$ slots and multiplies the state count by $\binom{b}{j}$. For $j>0$ the new mask is the bitwise union of the current mask and $v$. Starting at zero slots and the empty mask, keep only states using at most $k$ slots. The final masses at $k$ sum to $\binom{n}{k}$. Scoring the satisfied constraints yields both a histogram and a query attaining the maximum. Runtime can grow exponentially in the number of distinct constraints.
+
+\begin{table}[!htb]
+\caption{Early pool. Available counts units recoverable with unlimited slots. Individual allows each unit its own $k$-set. Shared is the maximum with one $k$-set per project, optimised separately for each row. The last two columns give the mean and standard deviation under uniform shared queries}\label{tab:limits}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Unit & Total & Available & Individual & Shared & Mean & SD\\
+\midrule
+Initial roots & 622 & 371 & 292 & 250 & 34.55 & 18.72\\
+Initial profiles & 229 & 135 & 105 & 91 & 12.99 & 7.45\\
+Later roots & 151 & 102 & 89 & 86 & 3.82 & 11.53\\
+Later profiles & 61 & 37 & 36 & 33 & 1.41 & 3.53\\
+\botrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:limits} separates three constraints on the initial 622 roots. The early pool alone excludes 251. A further 79 fail even if each root may choose its own best query at that budget. Requiring one query for the whole release costs another 42. Of the remaining maximum of 250, $M$ attains 125 and $H$ attains 136. In \Rr{49}, all 62 roots are recoverable with unlimited slots. With one slot, 55 can be covered individually but at most 34 together. A shared-query ceiling is a hindsight diagnostic that uses target information unavailable to the policies.
+
+In the uniform baseline the initial early root count has standard deviation 18.72. Giving every root an independent query would give 4.97 at the same mean. The difference quantifies the dependence induced by a shared query in this model. It is not a sampling error for the campaign and provides no significance test for either policy.
+
+
+\subsection{What the recovered instructions change}\label{sec:parser}
+
+The earlier mention table treated a round number as a single kind of cue. The redacted text supports two further checks. We distinguish a list of concurrent tasks marked for avoidance from other references, then test how the Chinese syntax used for longer lists affects the comparison.
+
+\noindent\textbf{Removing the concurrent roster.}\quad A recurring clause in 55 openings lists other ongoing tasks and asks the worker to avoid duplicating their objectives. We delete just that segment and repeat extraction. An ID mentioned elsewhere is retained. Of the 271 non-parent references, 137 occur only in the roster. In the initial lower-number pool the 26 recipients with positive roots have 128 slots, of which 65 are roster-only. Removing them reduces complete root coverage from 389 to 304. Of the 85 lost roots, 66 can be covered by roster-only IDs alone and 19 require both groups. In the early pool no roster-only selection survives. This holds in both windows.
+
+Deleting IDs also reduces the budget. We therefore refill the vacant slots from the highest-numbered eligible releases absent from the original list. Coverage rises to 479 of 622, compared with 389 under the original list. This change loses 51 originally covered roots and gains 141. The procedure is a retrospective diagnostic chosen after inspecting the texts. It measures how the choice of cues affects lookups, not whether the worker should have ignored concurrent work.
+
+\noindent\textbf{Restoring omitted lists.}\quad Some instructions enumerate earlier work without the final Chinese character for round. We add three observed list endings, expand one explicit inclusive range from 46 to 50 and retain only smaller public IDs outside the parent. We do not infer unspecified later IDs. This changes 33 of 75 lists, adding 349 distinct recipient--candidate pairs. Many additions are repeated in a common template. Their presence cannot be read as individual endorsements.
+
+\begin{table}[!htb]
+\caption{Initial releases under two text extraction rules. Each row recomputes the number of slots from the mentions. Columns $M$ and $H$ give complete coverage at equal per-project budgets. Roots and profiles retain the same denominators across rows}\label{tab:syntax}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{622 roots} & \multicolumn{2}{c}{229 profiles}\\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Pool & Extraction & Slots & $M$ & $H$ & $M$ & $H$\\
+\midrule
+Lower & Suffix & 128 & 389 & 457 & 139 & 156\\
+Lower & Expanded & 284 & 416 & 533 & 144 & 184\\
+Early & Suffix & 49 & 125 & 136 & 43 & 35\\
+Early & Expanded & 205 & 198 & 277 & 65 & 94\\
+\botrule
+\end{tabular*}
+\end{table}
+
+The early comparison changes qualitatively (Table~\ref{tab:syntax}). With expanded lists and their larger budgets, $H$ wins both by root and by profile. The capped margins range from $-79$ to $-29$ (Fig.~\ref{fig:syntax}). By Proposition~\ref{prop:caps}, $H$ then weakly dominates for every admissible weighting of profile multiplicity. The cap-ten result remains exact for the original definition. Changing the reference rule can remove the reversal.
+
+The initial early comparison actually permits a stronger statement under list expansion. Cancel tied profiles. The remaining $M$-only profiles have 13 multiplicities totalling 29 roots, while the 42 $H$-only multiplicities total 108. The following criterion does not require concavity.
+
+\begin{proposition}\label{prop:monotone}
+For two lists of positive multiplicities, the second has at least as large a sum of weights for every nonnegative nondecreasing weight function if and only if the first list can be injected into the second with each entry mapped to an entry at least as large.
+\end{proposition}
+\begin{proof}
+Such an injection pairs every contribution with a weakly larger one. All unmatched terms are nonnegative. Conversely, use the indicator of multiplicity at least $j$ as a weight for every positive integer $j$. The second list must have at least as many entries in every upper tail. Sort both lists in descending order. The test at $j=1$ gives enough entries. If the second entry at position $r$ were smaller than the first at that position, the tail beginning at the first list's $r$th value would contradict the test. Matching equal positions gives the injection.
+\end{proof}
+
+The 13 entries for $M$ and the 13 largest for $H$ in descending order are
+\[
+\begin{array}{r|rrrrrrrrrrrrr}
+M & 7 & 4 & 3 & 3 & 3 & 2 & 1 & 1 & 1 & 1 & 1 & 1 & 1\\
+H & 18 & 13 & 6 & 5 & 5 & 4 & 4 & 3 & 3 & 3 & 2 & 2 & 2
+\end{array}
+\]
+Proposition~\ref{prop:monotone} gives weak dominance for every nonnegative nondecreasing weighting of profile repetition, with the expanded rule and its budgets fixed. The full lists are derived from the interaction analysis and checked against a Lean witness. This result is conditional on the observed lists. It makes no assertion about the relative value of the underlying mathematical work.
+
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{Fig4.pdf}
+\caption{Coverage difference $M-H$ in the initial early pool under two readings of the same task texts. Each method uses the budget of its row in Table~\ref{tab:syntax}. The expanded curve changes both list membership and the number of slots. Computed from the independent target masks with Python and ReportLab}\label{fig:syntax}
+\end{figure}
+
+To separate list expansion from extra slots, we retain each recipient's original $k$ and consider a uniform $k$-subset of its expanded mentions. This defines a distinct policy. Using Eq.~\eqref{eq:uniform} on that smaller universe gives expected coverage of 102.68 roots and 40.40 profiles in the initial early pool. The original $H$ at those budgets covers 136 and 35. Thus the direction differs again by unit in expectation. We verified these expectations by a second exact mask calculation. The four later assignments contain none of the three additional list forms. They supply no replication of this syntax effect.
+
+The two contrasting releases in Sect.~\ref{sec:reversals} show why the qualification matters. The early budget of \Rr{49} changes from one to seven, yielding 21 against 62 roots. In \Rr{75} it changes from one to 14 and both rules cover all 21. An observation about the interpretation of an instruction can therefore change a comparison of retrieval policies without altering a single stored proof.
+
+
+\section{Verification and its limits}\label{sec:verification}
+
+\subsection{Checks that cross the two resources}
+
+The interaction verifier checks all opening fingerprints and the correspondence of the two human-event formats. It regenerates the literal and filtered ID tables and joins all 100 schedule rows to Online Resource~1. A second procedure independently propagates target masks on the released graph inputs. It reproduces the 622 initial and 151 later positive roots. The extra list forms were separately matched by explicit phrases. The sensitivity counts and the expected coverage at the original budget were recomputed from bit sets, with a dynamic program in place of inclusion--exclusion.
+
+The case audit uses event times, source paths and inclusive line numbers, whole-file digests and excerpt digests. The optional archive checks were run on all 16 source versions used for the 48 anchors. For \Rr{92} and \Rr{103}, the case checker also traverses the statement graphs. These steps check internal consistency and artifact correspondence. They cannot authenticate a speaker or reconstruct an omitted message.
+
+\subsection{Reconstruction from shared inputs}
+
+A separately written implementation reads the file hashes, module imports, compressed declaration edges, root inventories, times and de-identified assignment lists. It propagates bit sets backwards until no new target is reached. For minimum covers it branches on a target with few candidates and memoises the remaining obligations. This differs from the forward graph searches and enumeration of release subsets used in the main analysis.
+
+The second implementation reproduces the reachability and cover comparisons for all 31 traced projects, including the 2,742 eligible roots and 290 distinct nonempty profiles across the two windows. It reproduces the paired root and profile counts and all four pool-by-budget cells. Its inputs include the same graph extraction and assignment transcription. Agreement cannot detect a shared error in those sources.
+
+\subsection{Fresh builds and a second extractor}
+
+We selected \Rr{49} and \Rr{75} for their large opposing contributions to the early comparison, \Rr{72} and \Rr{109} for the largest covers, and \Rr{92} for the mathematical case study. Each rebuild started with an empty project output path, excluding all pre-existing project objects. The nine pinned external packages were prebuilt. Within this run we shared a compiled module only when its name, source hash, Lean version, package revisions and recursively keyed project dependencies agreed. This required 401 compilations for 564 module occurrences. The remaining 163 used objects produced in the same run.
+
+All five axiom audits and kernel replays passed for a total of 10,227 declaration occurrences. A second extractor looked up names in the environment and visited subexpressions with \mname{Expr.forEach}. It agreed with the original extraction on the full multiset of 60,278 graph rows, including module and declaration records and 14,770 type and 34,706 value references. All 906 direct local import edges agreed. Recomputing from the fresh graphs reproduced the three hit indicators for all 599 eligible roots in these releases. The selected checks cover influential examples, not a random sample of builds. Both extractors use the same Lean runtime.
+
+\subsection{What was formally checked}
+
+Online Resource~1 includes a Lean 4.19.0 formalisation of Propositions~\ref{prop:all}, \ref{prop:fixed} and \ref{prop:caps}, including Eq.~\eqref{eq:mixture}. The theorem statements quantify over finite families or arbitrary real weights. A separate proof checks the suffix-rule reversal at a cap of ten for the supplied two lists of discordant multiplicities. A script derives those lists from the analysis and checks them against the Lean input. The reported axiom sets contain only \mname{propext}, \mname{Classical.choice} and \mname{Quot.sound}. The expanded-rule verification uses a further Lean theorem, \mname{Expanded.all\_monotone}. It checks the sufficient direction of Proposition~\ref{prop:monotone} on the supplied descending lists. The converse is proved in the text. The links from the archival records to the lists are computational, outside the formal proofs.
+
+We also enumerated every family and every budget on universes of size at most three, including empty constraints. All 1,082 family--budget cases agreed with direct enumeration. For each empirical pair of reduced families in a recipient, we checked fixed-budget equivalence both by constructing $Q_k$ and by testing whether the probability of a disagreement is zero under a uniform query. This second criterion works because every $k$-set has positive probability. Independent counting by the mask algorithm reproduces the inclusion--exclusion means and variances exactly using rational arithmetic.
+
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Autonomy is specific to the decision}
+
+A task may be automatically launched, tightly constrained in topic, free to change a construction and subject to mandatory replay. These are compatible properties of a single workflow. We would describe this campaign as researcher-directed, scheduler-mediated and locally adaptive. We have direct records of constraints and agent reports of choices. We do not observe what each worker would have done without those constraints. The repeated request to find an open problem is therefore a poor measure of how open the actual assignment was.
+
+The practical test is to ask what could change without a fresh instruction. The fallback clause gives explicit latitude to strengthen a target within a topic. C05 shows how an object can change while the broader question survives. The acceptance rule, the allocation of parallel streams and the pause request are governed separately. In C06 the anticipated computational remedy occurs in the launch text, while the proof artifact establishes actual mathematical dependence. Attribution should remain at the most specific level supported by each source.
+
+\subsection{Which result should a reviewer report?}
+
+Count roots to estimate how many listed theorems a query serves, profiles to estimate how many different sets of files it serves, and predicates to estimate how many distinguishable lookup requirements it serves. For a fixed review budget the last question can be restricted to that budget. None is a generally unbiased replacement for the others. The choice belongs in the research question, before reading the policy scores.
+
+The apparent preference also depends on how references are read. The suffix rule asks whether a reviewer could recover a proof from a mechanically defined list. The expanded rule asks what happens if that list includes additional technical context. Neither is a validated reconstruction of the agent's reading history. For a future audit we would preserve typed references at creation time, with separate fields for prerequisite, concurrent work, exclusion, unverified idea and optional background.
+
+\subsection{What to record when an agent continues a project}
+
+A task identifier answers a question about research direction. A proof trace answers a question about a particular derivation. There is a practical cost to conflating them. In \Rr{103} the assigned parent was \Rr{94}. The only byte match to that parent was the replay script. All 27 internal other matches appeared in \Rr{99}~\cite{r99,r103}. The notice describes the relationship, and 41 of the 65 eligible roots have a theorem path to those modules. A reader given just the parent would start the reconstruction in the wrong code base.
+
+We suggest recording three items whenever an agent hands work to another task. Preserve the question as assigned, together with any subsequent change in quantifiers or hypotheses. Pin the exact source versions used, including material supplied while a task is running. Finally, map each headline claim to a named theorem and export its project-local reference paths. A reviewer can then inspect the few paths material to a claim before attempting a full replay. For an edited module, a source-level account of changes remains important even when the file digest is new.
+
+The need for a separate claim record extends beyond graph theory. The near-perfect number archive~\cite{r25} reports effective bounds in several cases and a reduction of the remainder. Its general conjecture remains unresolved in that work. The subtraction-game archive~\cite{r26} documents a prior exponential construction and narrows the contribution to a family with a single varying move and a specified least period from the start. A successful check on these statements leaves the broader historical and mathematical questions distinct. We selected these two examples to illustrate this issue and did not estimate the prevalence of claim changes.
+
+\subsection{Limitations}
+
+The campaign comes from one researcher, one agent configuration, and a short period of concentrated activity. Related projects share definitions, proof styles, tools and reporting conventions. In the original window all raw matches outside the assigned parent occur in a single directory series. The 20 other follow-ups and the four later releases cannot support a general comparison across fields. External packages and changed namespaces give concrete reasons why detection opportunities differ. We report counts and within-release proportions without treating individual files or roots as independent trials.
+
+The assigned predecessor is a recorded planning choice. The observed differences do not show that an agent disregarded its instructions. A follow-up can use a different code base while pursuing the intended question. Exact matching misses modified proofs and can include boilerplate. Attribution notices can be incomplete or overinclusive. A cover gives a minimum within the observed archive universe. A common source outside that universe could account for many matches.
+
+The named inventories are project-specific. Their granularity affects pooled counts, and several roots can rely on one shared lemma. A syntactic path can traverse generated declarations or incidental arguments. A proof with a different elaboration can use different constants. We cannot infer the marginal value of retrieval, the degree of human intervention in every task or the causal effect of parallel work.
+
+Opening texts are complete only for the public-release cohort. The sample conditions on a release and contains no complete denominator of abandoned problems. The H, M and A records were selected for relevance, and the cases overlap. Exact counts of these selected events cannot be converted into intervention rates. The coding ranges describe documented alternative readings, not confidence intervals. The same tools helped produce and assess the artifacts. De-identification preserves enough structure to verify the extraction rule, but public round IDs and precise mathematical content can still permit linkage.
+
+\subsection{A prospective test of access to past work}
+
+Recoverability after a proof exists and success at finding that proof require different outcomes. To study the second, a future experiment could fix unseen target statements and their intended quantifiers before work begins. For each question, randomly assign isolated runs to no campaign archive, the assigned parent alone, or the full pre-task archive. Keep Lean, standard libraries, model settings, budget, allowed external tools and rules for human intervention identical. Exclude solution leakage through shared caches, web copies and concurrent work. Preserve every failure, timeout and reformulation.
+
+A suitable primary outcome is a proof that passes a clean audit and satisfies independent, blinded review against the original statement. Report formal success and statement fidelity separately as well, together with cost, repeated attempts and human contributions. Analyse paired differences by question and uncertainty by problem family. None of the runs compared here received randomly assigned access. Online Resource~1 outlines this proposed design separately from the completed analyses.
+
+For the present provenance question, the original suffix rule gives fixed, inspectable cases of opposite rankings. We cannot treat their direction as independent of the reading of the task. Additional model runs cannot settle which unit a reviewer should value. For the different question of proof success, we recommend a small feasibility pilot across unrelated families before committing to a large experiment. The pilot should check archive isolation, feasibility of blinded statement assessment and variation between families. Only then can a defensible sample size be chosen for a prespecified effect. No pilot or randomised trial is reported here.
+
+\subsection{Separating initiative from execution in a future study}
+
+The interaction evidence suggests a second design question. An archive can help a worker formulate a target, complete a proof of an existing target, or repair a failed check. These require different comparisons. In a pilot we would first vary the information in the assignment while holding the available prior projects fixed. One version would give only a topic and definitions. A second would include a conjecture. A third would also supply an approach. The target, method and acceptance conditions should be recorded separately before any work is shown to the evaluator.
+
+For an open brief, assess whether the worker proposes a precise, nontrivial and relevant target absent from its briefing. For a supplied target, check correspondence of quantifiers and proof validity. For repairs, preserve the failing state, the change and the next check, and classify any change of statement before scoring success. Record the proposer, authoriser, recipient and acknowledgement separately for each amendment. Count a replicated instruction once as a decision and separately as many times as it was delivered. These measures distinguish initiating a problem, solving it, and recovering from a failure without equating a short interaction history with autonomy. This pilot remains prospective.
+
+\section{Conclusion}
+
+The campaign delegated task creation and local choices while retaining human control over research priorities and acceptance requirements. A correction can change the checking procedure, the claim, the candidate object or the allocation of work. Each leaves a different trace. Linking the interaction records to Lean proofs reveals connections missed by either source alone. It also exposes a measurement limit. The rank reversal is exact for one rule and disappears under another reading that changes the available slots. A credible audit should preserve what was requested, what reached the worker, what was reported and what the proof can verify, without collapsing these into a single autonomy score.
+
+\clearpage
+\section*{Supplementary information}
+\textbf{Online Resource 1} (ESM\_1.zip). Public version inventory, code and proof evidence, formal retrieval criteria, numerical analyses, alternative implementations and build records.
+
+\medskip\noindent\textbf{Online Resource 2} (ESM\_2.zip). De-identified opening assignments, selected human inputs, relay summaries, agent excerpts, eight cases, coding rules, source anchors, event and file crosswalks, extraction checks and the two-resource reproduction pipeline.
+
+\medskip\noindent The two archives and the manuscript sources are also available at \url{https://github.com/QingCaiA/codex-math-research-audit}.
+
+\section*{Statements and Declarations}
+
+\noindent\textbf{Funding.} The author received no external funding for this work.
+
+\medskip\noindent\textbf{Competing interests.} The author declares no relevant financial or non-financial competing interests.
+
+\medskip\noindent\textbf{Author contributions.} Qiaoyi Huang initiated the research campaign, set selection and formal verification criteria, directed parallel follow-up and cross-checking, chose the archival procedure and proposed the study of automated research. Section~\ref{sec:ai} details the use of OpenAI Codex in the original work, the analysis and manuscript preparation.
+
+\medskip\noindent\textbf{Data availability and privacy.} Online Resource~1 identifies 96 initial Zenodo versions and four later Git snapshots, including the Zenodo copy of \Rr{105}. Online Resource~2 contains the de-identified material used here. The human inputs concern the author's own research decisions. No unredacted chats, contact or login records from those chats, internal review texts or unpublished project files are distributed. Readers can check all 75 lists against the supplied redacted texts. The private originals, unobserved decisions and completeness of the selected excerpts cannot be checked from the packages. The records remain potentially linkable. Their inclusion here does not confer permission for further release.
+
+\medskip\noindent\textbf{Code availability.} Both resources provide analysis code. Core comparisons can be repeated offline from the included graphs and texts. Source rebuilds and checks of the original release packages have separate instructions and require the indicated dependencies or archives.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{tsoukalas2026}
+Tsoukalas, G., Kovsharov, A., Shirobokov, S., Surina, A., Firsching, M.,
+B\'erczi, G., Ruiz, F.J.R., Suggala, A., Wagner, A.Z., Wieser, E., Yu, L.,
+Huang, A., Horv\'ath, M.Z., Ferraiuolo, A., Michalewski, H., Grosu, C.,
+Lockhart, E., Hubert, T., Balog, M., Kohli, P., Chaudhuri, S.:
+Advancing mathematics research with AI-driven formal proof search.
+Science \textbf{394}, 234--239 (2026).
+\doiurl{10.1126/science.aej2213}
+
+\bibitem{lean4}
+de Moura, L., Ullrich, S.: The Lean 4 theorem prover and programming language.
+In: Automated Deduction -- CADE 28, Lecture Notes in Computer Science,
+vol.~12699, pp.~625--635. Springer, Cham (2021).
+\doiurl{10.1007/978-3-030-79876-5_37}
+
+\bibitem{alama2012}
+Alama, J., Mamane, L., Urban, J.: Dependencies in formal mathematics:
+applications and extraction for Coq and Mizar.
+In: Intelligent Computer Mathematics, Lecture Notes in Computer Science,
+vol.~7362, pp.~1--16. Springer, Berlin (2012).
+\doiurl{10.1007/978-3-642-31374-5_1}
+
+\bibitem{yang2023}
+Yang, K., Swope, A., Gu, A., Chalamala, R., Song, P., Yu, S., Godil, S.,
+Prenger, R.J., Anandkumar, A.: LeanDojo: theorem proving with
+retrieval-augmented language models.
+Advances in Neural Information Processing Systems \textbf{36},
+21573--21612 (2023). \doiurl{10.52202/075280-0944}
+
+\bibitem{lopes2017}
+Lopes, C.V., Maj, P., Martins, P., Saini, V., Yang, D., Zitny, J., Sajnani, H.,
+Vitek, J.: D\'ej\`aVu: a map of code duplicates on GitHub.
+Proc. ACM Program. Lang. \textbf{1}(OOPSLA), 84:1--84:28 (2017).
+\doiurl{10.1145/3133908}
+
+\bibitem{ghanbari2025}
+Ghanbari, A.: Automatic goal clone detection in Rocq.
+In: 39th European Conference on Object-Oriented Programming,
+LIPIcs, vol.~333, pp.~12:1--12:19. Schloss Dagstuhl, Dagstuhl (2025).
+\doiurl{10.4230/LIPIcs.ECOOP.2025.12}
+
+\bibitem{rousseau}
+Rousseau, G., Di Cosmo, R., Zacchiroli, S.: Software provenance tracking at the scale of public source code. Empirical Software Engineering \textbf{25}, 2930--2959 (2020). \doiurl{10.1007/s10664-020-09828-5}
+
+\bibitem{nicad}
+Roy, C.K., Cordy, J.R.: NICAD: accurate detection of near-miss intentional clones using flexible pretty-printing and code normalization. In: 16th IEEE International Conference on Program Comprehension, pp.~172--181. IEEE (2008). \doiurl{10.1109/ICPC.2008.41}
+
+\bibitem{ringer2020}
+Ringer, T., Sanchez-Stern, A., Grossman, D., Lerner, S.:
+REPLica: REPL instrumentation for Coq analysis.
+In: Proceedings of the 9th ACM SIGPLAN International Conference on
+Certified Programs and Proofs, pp.~99--113. ACM, New York (2020).
+\doiurl{10.1145/3372885.3373823}
+
+\bibitem{reichel2023}
+Reichel, T., Henderson, R.W., Touchet, A., Gardner, A., Ringer, T.:
+Proof repair infrastructure for supervised models: building a large proof
+repair dataset. In: 14th International Conference on Interactive Theorem
+Proving, LIPIcs, vol.~268, pp.~26:1--26:20. Schloss Dagstuhl, Dagstuhl (2023).
+\doiurl{10.4230/LIPIcs.ITP.2023.26}
+
+\bibitem{siska}
+Siska, C., Marazopoulou, K., Ailem, M., Bono, J.: Examining the robustness of LLM evaluation to the distributional assumptions of benchmarks. In: Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics, vol.~1, pp.~10406--10421. Association for Computational Linguistics, Bangkok (2024). \doiurl{10.18653/v1/2024.acl-long.560}
+
+\bibitem{kahan}
+Kahan, B.C., Li, F., Copas, A.J., Harhay, M.O.: Estimands in cluster-randomized trials: choosing analyses that answer the right question. International Journal of Epidemiology \textbf{52}(1), 107--118 (2023). \doiurl{10.1093/ije/dyac131}
+
+\bibitem{parasuraman}
+Parasuraman, R., Sheridan, T.B., Wickens, C.D.: A model for types and levels of human interaction with automation. IEEE Trans. Syst. Man Cybern. A \textbf{30}(3), 286--297 (2000). \doiurl{10.1109/3468.844354}
+
+\bibitem{davies}
+Davies, A., Veli\v{c}kovi\'c, P., Buesing, L., Blackwell, S., Zheng, D., Toma\v{s}ev, N., Tanburn, R., Battaglia, P., Blundell, C., Juh\'asz, A., Lackenby, M., Williamson, G., Hassabis, D., Kohli, P.: Advancing mathematics by guiding human intuition with AI. Nature \textbf{600}, 70--74 (2021). \doiurl{10.1038/s41586-021-04086-x}
+
+\bibitem{cemri}
+Cemri, M., Pan, M.Z., Yang, S., Agrawal, L.A., Chopra, B., Tiwari, R., Keutzer, K., Parameswaran, A., Klein, D., Ramchandran, K., Zaharia, M.A., Gonzalez, J.E., Stoica, I.: Why do multi-agent LLM systems fail? Advances in Neural Information Processing Systems \textbf{38}, 135676--135729 (2025). \doiurl{10.52202/085713-4082}
+
+\bibitem{longmem}
+Wu, D., Wang, H., Yu, W., Zhang, Y., Chang, K.-W., Yu, D.: LongMemEval: benchmarking chat assistants on long-term interactive memory. In: 13th International Conference on Learning Representations (2025). \href{https://proceedings.iclr.cc/paper_files/paper/2025/hash/d813d324dbf0598bbdc9c8e79740ed01-Abstract-Conference.html}{ICLR proceedings}
+
+\bibitem{r4}
+QingCaiA: Associativity of three-dimensional anchor products. [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25112835}
+
+\bibitem{r2}
+QingCaiA: An entire Gaussian limit for distinct multiplicities in random partitions. [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25113625}
+
+\bibitem{r12}
+QingCaiA: How much of a subtraction game does winning reveal? [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25115859}
+
+\bibitem{r14}
+QingCaiA: Which digit reversals can be used as carries? [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25117334}
+
+\bibitem{r26}
+QingCaiA: Exponential outcome periods from one varying subtraction. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25124839}
+
+\bibitem{r99}
+QingCaiA: Quota concentration, peak colour classes and logarithmic corrections for rainbow triangle chains. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25144113}
+
+\bibitem{r103}
+QingCaiA: How many vertex deletions preserve the order of rainbow quota thresholds? [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25145206}
+
+\bibitem{r64}
+QingCaiA: Rainbow one-subdivisions at the five-clique boundary. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25137680}
+
+\bibitem{r50}
+QingCaiA: A universal vertex at equality for rainbow graphs with prescribed colour counts. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25134352}
+
+\bibitem{r72}
+QingCaiA: Rainbow subdivisions with prescribed colour counts. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25139415}
+
+\bibitem{r81}
+QingCaiA: One-vertex unions and common neighbours in rainbow avoidance with prescribed colour counts. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25140769}
+
+\bibitem{r92}
+QingCaiA: Infinitely many rainbow quota thresholds. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25142833}
+
+\bibitem{r100}
+QingCaiA: Rooted substitution and prescribed rainbow avoidance. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25145172}
+
+\bibitem{r102}
+QingCaiA: Rainbow quota thresholds for triangle cacti with identical leaf removal sequences. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25145194}
+
+\bibitem{r69}
+QingCaiA: Prescribed colour classes and a common order for endpoint colours. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25138547}
+
+\bibitem{r78}
+QingCaiA: Four triangles in a loose path have quota threshold of order $k^{6/5}$. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25139996}
+
+\bibitem{r86}
+QingCaiA: When a sixth triangle changes the quota threshold. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25141715}
+
+\bibitem{r91}
+QingCaiA: Rainbow quota thresholds on loose chains of triangles. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25142805}
+
+\bibitem{r66}
+QingCaiA: Prescribed colour classes and the deletion of two adjacent vertices. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25137700}
+
+\bibitem{r96}
+QingCaiA: Every reciprocal increment with denominator at least four. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25143985}
+
+\bibitem{r40}
+QingCaiA: Near-perfect numbers with three distinct prime factors. [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25131873}
+
+\bibitem{r25}
+QingCaiA: Effective bounds for near-perfect numbers. [Software]. Zenodo (2026).
+\doiurl{10.5281/zenodo.25123456}
+
+\bibitem{r29}
+QingCaiA: Complete mappings of Clifford semigroups. [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25126559}
+
+\bibitem{r33}
+QingCaiA: Complete mappings of inverse semigroups. [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25128166}
+
+\bibitem{r53}
+QingCaiA: When the spine costs one path. [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25135567}
+
+\bibitem{r56}
+QingCaiA: How many colours does it take to avoid a rainbow square? [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25135745}
+
+\bibitem{r35}
+QingCaiA: Pure exponential periods with 34 subtractions. [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25128189}
+
+\bibitem{r105}
+QingCaiA: Rooted grafts and rainbow quota thresholds on trees with triangle chains. [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25145282}
+
+\bibitem{r106}
+QingCaiA: rainbow-mixed-bridges. [Software]. GitHub (2026). \href{https://github.com/QingCaiA/rainbow-mixed-bridges/tree/6b377d902145ffa98484a7a21f4ac5b4c17529c8}{Commit \texttt{6b377d902145}}. Accessed 13 December 2026
+
+\bibitem{r107}
+QingCaiA: rainbow-root-packing. [Software]. GitHub (2026). \href{https://github.com/QingCaiA/rainbow-root-packing/tree/566d6d830c4a95ada55a07c448e81c5221b05529}{Commit \texttt{566d6d830c4a}}. Accessed 13 December 2026
+
+\bibitem{r109}
+QingCaiA: rainbow-cactus-ports. [Software]. GitHub (2026). \href{https://github.com/QingCaiA/rainbow-cactus-ports/tree/5f1b7befd8760656eb33ff6870fff1766d54c076}{Commit \texttt{5f1b7befd876}}. Accessed 13 December 2026
+
+\bibitem{edmonds}
+Edmonds, J., Fulkerson, D.R.: Bottleneck extrema. Journal of Combinatorial Theory \textbf{8}(3), 299--306 (1970). \doiurl{10.1016/S0021-9800(70)80083-7}
+
+\bibitem{r49}
+QingCaiA: Rainbow disjoint unions with prescribed colour counts. [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25139389}
+
+\bibitem{r75}
+QingCaiA: Weighted root selection for rainbow embeddings. [Software]. Zenodo (2026). \doiurl{10.5281/zenodo.25139429}
+
+\bibitem{wild}
+Wild, M., Janson, S., Wagner, S., Laurie, D.: Coupon collecting and transversals of hypergraphs. Discrete Mathematics \& Theoretical Computer Science \textbf{15}(2), 259--270 (2013). \doiurl{10.46298/dmtcs.608}
+\end{thebibliography}
+\end{document}
