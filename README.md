@@ -2,6 +2,8 @@
 
 **Qiaoyi Huang (黄巧艺)** · Independent Researcher, Shenzhen, China · Preprint · Author version 4 · 13 December 2026
 
+**[Zenodo · DOI 10.5281/zenodo.25150427](https://doi.org/10.5281/zenodo.25150427)** · [Archived Git snapshot](https://github.com/QingCaiA/codex-math-research-audit/tree/94e4fc6677a05acebeb65ddff8e809f48eb1ea9f)
+
 [English paper](paper/codex-math-v4-en.pdf) · [中文全文](paper/codex-math-v4-zh.pdf) · [LaTeX](src/) · [Proof evidence](supplements/ESM_1.zip) · [De-identified interactions](supplements/ESM_2.zip) · [Reuse terms](LICENSE.md)
 
 A checked proof can establish what a formal statement follows from. How much can it tell us about the decisions behind the investigation? This study connects the opening assignments of 100 public research projects to human decisions, relayed messages, agent reports and Lean proof dependencies. The cases include a change of priority and its reversal 103 seconds later. Neither event can be read off the final theorem.
@@ -34,13 +36,17 @@ These checks run offline with the standard library. They recompute statistics, t
 
 ## Citation and rights
 
-Huang, Qiaoyi (2026). *Autonomy, proof reuse and correction in Codex-assisted mathematics*. Author version 4. Preprint.
+Huang, Qiaoyi (2026). *Autonomy, proof reuse and correction in Codex-assisted mathematics* (Version 4). Zenodo. [https://doi.org/10.5281/zenodo.25150427](https://doi.org/10.5281/zenodo.25150427)
+
+Use the DOI above to cite the exact files in this study. The [all-versions DOI](https://doi.org/10.5281/zenodo.25150426) follows the most recent version. Zenodo lists the two PDFs, the LaTeX archive and both supplements separately. To use the commands above with those downloads, extract the source ZIP and put ESM_1.zip and ESM_2.zip in a supplements directory beside its README.md.
 
 [CC BY 4.0 for the papers and documentation, MIT for original code, separate terms for interaction records](LICENSE.md). The records are available for reading and verification. Further distribution requires permission. Third-party materials keep their existing terms.
 
 ## 中文导读
 
 **Codex 辅助数学研究中的自主性、证明复用与纠错**
+
+引用本文第四版时，请使用 [10.5281/zenodo.25150427](https://doi.org/10.5281/zenodo.25150427)。[跨版本 DOI](https://doi.org/10.5281/zenodo.25150426) 指向最新公开版本。
 
 本文对照研究任务的开场指令、人工决策、跨对话转达、智能体报告与 Lean 证明，分析哪些决策由研究者保留，哪些工作交给智能体，以及不同纠错过程在最终成果中留下了什么证据。第四版提供中英文全文、两套排版源码和两个复现附件。中文 PDF 保留原稿的“中文审阅稿”标记。
 
