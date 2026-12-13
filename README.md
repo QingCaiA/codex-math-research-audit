@@ -2,7 +2,7 @@
 
 **Qiaoyi Huang (黄巧艺)** · Independent Researcher, Shenzhen, China · Preprint · Author version 5 (Attribution-calibrated) · 13 December 2026
 
-**[Zenodo · Version 4 DOI 10.5281/zenodo.25150427](https://doi.org/10.5281/zenodo.25150427)** · **[All-versions DOI 10.5281/zenodo.25150426](https://doi.org/10.5281/zenodo.25150426)** (Version 5 upload pending) · [Archived v4 Git snapshot](https://github.com/QingCaiA/codex-math-research-audit/tree/94e4fc6677a05acebeb65ddff8e809f48eb1ea9f)
+**[Zenodo · Version 5 DOI 10.5281/zenodo.25152807](https://doi.org/10.5281/zenodo.25152807)** · **[All-versions DOI 10.5281/zenodo.25150426](https://doi.org/10.5281/zenodo.25150426)** · **[ESM_2 Restricted Dataset DOI 10.5281/zenodo.25152686](https://doi.org/10.5281/zenodo.25152686)** · [Zenodo v5 Git snapshot (`d61034d`)](https://github.com/QingCaiA/codex-math-research-audit/tree/d61034d5858a454b23b0856fc72dc182daab8611) · [Archived v4 DOI](https://doi.org/10.5281/zenodo.25150427)
 
 [English paper (v5)](paper/codex-math-v5-en.pdf) · [中文全文 (v5)](paper/codex-math-v5-zh.pdf) · [LaTeX](src/) · [Proof evidence](supplements/ESM_1.zip) · [De-identified interactions](supplements/ESM_2.zip) · [Reuse terms](LICENSE.md)
 
@@ -42,19 +42,21 @@ These checks run offline with the standard library. They recompute statistics, t
 
 ## Citation and rights
 
-Huang, Qiaoyi (2026). *Autonomy, proof reuse and correction in Codex-assisted mathematics* (Version 4). Zenodo. [https://doi.org/10.5281/zenodo.25150427](https://doi.org/10.5281/zenodo.25150427)
+Huang, Qiaoyi (2026). *Autonomy, proof reuse and correction in Codex-assisted mathematics* (Version 5). Zenodo. [https://doi.org/10.5281/zenodo.25152807](https://doi.org/10.5281/zenodo.25152807)
 
-Use the DOI above to cite the published Version 4 archive; the [all-versions DOI](https://doi.org/10.5281/zenodo.25150426) will resolve to Version 5 once uploaded. Zenodo lists the two PDFs, the LaTeX archive and both supplements separately. To use the commands above with those downloads, extract the source ZIP and put ESM_1.zip and ESM_2.zip in a supplements directory beside its README.md.
+Huang, Qiaoyi (2026). *De-identified research interaction records (ESM_2) for "Autonomy, proof reuse and correction in Codex-assisted mathematics"* (Version 4, public de-identified edition). Zenodo. [https://doi.org/10.5281/zenodo.25152686](https://doi.org/10.5281/zenodo.25152686)
 
-[CC BY 4.0 for the papers and documentation, MIT for original code, separate terms for interaction records](LICENSE.md). The records are available for reading and verification. Further distribution requires permission. Third-party materials keep their existing terms. *(Note: Zenodo Version 4 carries a top-level `cc-by-4.0` metadata tag that conflicts with the non-redistribution terms for `ESM_2` in `LICENSE.md`; Version 5 resolves this mismatch.)*
+Use `10.5281/zenodo.25152807` (or the [all-versions DOI `10.5281/zenodo.25150426`](https://doi.org/10.5281/zenodo.25150426)) to cite the open Version 5 preprint archive, which hosts the two PDFs, the LaTeX source ZIP (`codex-math-v5-source.zip`), and `ESM_1.zip` (prior Version 4 remains archived at [10.5281/zenodo.25150427](https://doi.org/10.5281/zenodo.25150427)). The de-identified interaction records (`ESM_2.zip`) are archived separately under restricted file access at [10.5281/zenodo.25152686](https://doi.org/10.5281/zenodo.25152686) (all-versions DOI `10.5281/zenodo.25152685`). To use the offline verification commands above from Zenodo downloads, extract the source ZIP and place `ESM_1.zip` and `ESM_2.zip` in a `supplements` directory beside its `README.md`.
+
+[CC BY 4.0 for the papers and documentation, MIT for original code, separate terms for interaction records](LICENSE.md). The records are available for reading and verification. Further distribution requires permission. Third-party materials keep their existing terms. *(Note: Zenodo Version 4 carried a top-level `cc-by-4.0` metadata tag alongside `ESM_2.zip`; Version 5 resolves this mismatch by hosting only the four open files under `cc-by-4.0` and archiving `ESM_2.zip` separately under restricted access at [10.5281/zenodo.25152686](https://doi.org/10.5281/zenodo.25152686).)*
 
 ## 中文导读（含研究定位与人机分工说明）
 
 **Codex 辅助数学研究中的自主性、证明复用与纠错（第五版 · 归因校准）**
 
-已公开第四版存档请引用 [10.5281/zenodo.25150427](https://doi.org/10.5281/zenodo.25150427)；[跨版本 DOI](https://doi.org/10.5281/zenodo.25150426) 将在第五版上传后指向最新公开版本。
+已公开第五版预印本（开放 4 文件）请引用 [10.5281/zenodo.25152807](https://doi.org/10.5281/zenodo.25152807)（[跨版本 DOI `10.5281/zenodo.25150426`](https://doi.org/10.5281/zenodo.25150426) 已解析至第五版）；受限脱敏交互数据集 `ESM_2` 独立存档于 [10.5281/zenodo.25152686](https://doi.org/10.5281/zenodo.25152686)（历史第四版存档仍保留于 [10.5281/zenodo.25150427](https://doi.org/10.5281/zenodo.25150427)）。
 
 - **研究定位与人机分工**：本文是对 2026 年 12 月 12–13 日一次由人发起、Codex 执行的数学研究工作流的探索性案例研究与实证审计。**黄巧艺**发起了底层研究与本次审计课题，负责全程治理与质量把关（提出形式化验证与文献查新要求并采纳/筛选 Codex 提出的具体细则，决策并行规模并拍板将四路全部集中于彩虹图专题，改用专题归档并暂停常规续开，为初稿引入独立模型 Gemini 批评，推动第二至第四版迭代自查与脱敏记录融入，并作出最终发布与授权决定；**作者未编写 Lean 或 Python 代码、未推导形式化证明，亦未对底层数学定理作个人独立核验**）。**OpenAI Codex（GPT-6.3 Astra）** 自主执行了底层数学研究、Lean 4 形式化证明及第 2–111 轮调度指令生成，并在人类高层指令与审阅追问下，**设计、实现并起草了**本次回顾性审计的统计指标、命题 1–5 及其 Lean 见证、分析代码、单轮事件编码、敏感性检验（包括推翻第三版排名反转结论的扩展列表检验）、图表及中英文全文。
 - **样本边界补充说明**：12 月 12 日比第 1 轮早 18 分钟由作者以相同开场指令发起的单题探索（`lotto-covering-thresholds`，后补作 Lean 形式化）未进入协调登记表，故不计入 111 轮分母；第 110、111 轮已于 15:34 冻结窗口之后的 17:04 并入 `rainbow-quota-atlas` 与 Zenodo（`10.5281/zenodo.25149212`）公开。
 
-在仓库根目录执行上方三条命令即可离线复算主要结果。ESM_2 公开版进一步遮蔽了三处内部任务题名。脱敏记录仍可能与公开成果关联，仅供阅读与复核，另行传播须获作者许可（第五版将同步修复 Zenodo 第四版顶层许可元数据 `cc-by-4.0` 与 `LICENSE.md` 对 `ESM_2` 限制条款之间的冲突）。
+在仓库根目录执行上方三条命令即可离线复算主要结果。ESM_2 公开版进一步遮蔽了三处内部任务题名。脱敏记录仍可能与公开成果关联，仅供阅读与复核，另行传播须获作者许可（Zenodo 第五版已通过将开放 4 文件与受限数据集 `ESM_2` 分拆至独立 DOI [10.5281/zenodo.25152686](https://doi.org/10.5281/zenodo.25152686) 修复了第四版顶层许可元数据冲突）。
